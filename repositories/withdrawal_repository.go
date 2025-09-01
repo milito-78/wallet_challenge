@@ -8,6 +8,7 @@ import (
 	"github/spshop/wallet/domains/enums"
 	"github/spshop/wallet/errors"
 	"github/spshop/wallet/pkg"
+	"github/spshop/wallet/repositories/repository_contracts"
 	"time"
 
 	"github.com/Masterminds/squirrel"
@@ -55,6 +56,10 @@ func (w *WithdrawalModel) ToDomain() *domains.Withdrawal {
 
 type WithdrawalRepository struct {
 	db *sql.DB
+}
+
+func NewWithdrawalRepository(db *sql.DB) repository_contracts.WithdrawalsRepository {
+	return &WithdrawalRepository{db: db}
 }
 
 func (w *WithdrawalRepository) Create(ctx context.Context, withdraw *domains.Withdrawal) (created *domains.Withdrawal, err error) {
