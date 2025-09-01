@@ -17,6 +17,25 @@ type Withdrawal struct {
 	RefNumber          string
 	BankTrackingNumber string
 	Metadata           []byte
+	SubmittedAt        *time.Time
 	CreatedAt          time.Time
 	UpdatedAt          time.Time
+}
+
+type WithdrawalsFilter struct {
+	UserID         int64
+	TrackingNumber string
+	Status         enums.WithdrawStatus
+	BankAccount    string
+	From           string
+	To             string
+	Page           uint64
+	PerPage        uint64
+	OrderBy        string
+	Sort           enums.Sort
+}
+
+type WithdrawalsList struct {
+	Data []*Withdrawal
+	Paginate
 }
