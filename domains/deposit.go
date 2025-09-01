@@ -19,3 +19,21 @@ type Deposit struct {
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 }
+
+type DepositsFilter struct {
+	UserID         int64
+	TrackingNumber string
+	Status         enums.WithdrawStatus
+	BankAccount    string
+	From           string
+	To             string
+	Page           uint64
+	PerPage        uint64
+	OrderBy        string
+	Sort           enums.Sort
+}
+
+type DepositsList struct {
+	Data []*Deposit
+	Paginate
+}
