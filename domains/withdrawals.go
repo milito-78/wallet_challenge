@@ -12,8 +12,9 @@ type Withdrawal struct {
 	UserID             int64
 	Amount             decimal.Decimal
 	Status             enums.WithdrawStatus
-	TrackingNumber     string
+	AttemptCount       int64
 	BankAccount        string
+	TrackingNumber     string
 	RefNumber          string
 	BankTrackingNumber string
 	Metadata           []byte

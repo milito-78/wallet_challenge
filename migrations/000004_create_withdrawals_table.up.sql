@@ -1,6 +1,6 @@
 CREATE TABLE withdrawals (
-     id BIGSERIAL PRIMARY KEY,
-     user_id BIGINT NOT NULL,
+     id BIGSERIAL PRIMARY KEY,--
+     user_id BIGINT NOT NULL,--
      amount BIGINT NOT NULL CHECK (amount > 0),
      status VARCHAR(100) NOT NULL DEFAULT 'CREATED',
      attempt_count INT NOT NULL DEFAULT 0,

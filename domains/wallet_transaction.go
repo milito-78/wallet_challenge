@@ -10,13 +10,14 @@ import (
 type WalletTransaction struct {
 	ID              int64
 	WalletID        int64
-	ReferenceType   enums.TransactionReferenceType
 	TransactionType enums.TransactionType
 	Amount          decimal.Decimal
 	Status          enums.TransactionStatus
+	ReferenceType   enums.TransactionReferenceType
 	ReferenceID     *int64
 	TrackingNumber  string
 	Description     string
+	ReleaseAt       *time.Time
 	CreatedAt       time.Time
 }
 
