@@ -1,17 +1,13 @@
 CREATE TABLE wallet_transactions (
-     id BIGSERIAL PRIMARY KEY,
+     id BIGINT AUTO_INCREMENT PRIMARY KEY,
      wallet_id BIGINT NOT NULL REFERENCES wallets(id),
-     transaction_type int2 NOT NULL DEFAULT 1,
-     amount BIGINT NOT NULL CHECK (amount > 0),
-     status VARCHAR(100) NOT NULL DEFAULT 'PENDING',
-     reference_type VARCHAR(100) NOT NULL,
+     transaction_type TINYINT NOT NULL DEFAULT 1 COMMENT '-1,1',
+     amount BIGINT UNSIGNED NOT NULL,
+     status VARCHAR(100) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING,SUCCESS,FAILED',
+     reference_type VARCHAR(100) NOT NULL COMMENT 'WITHDRAW,INCREASE',
      reference_id BIGINT NULL,
      tracking_number VARCHAR(255) NOT NULL UNIQUE,
      description TEXT DEFAULT '',
-     release_at TIMESTAMPTZ,
-     created_at TIMESTAMP DEFAULT now()
+     release_at TIMESTAMP NULL,
+     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
-comment on wallet_transactions.transaction_type is '-1,1';
-comment on wallet_transactions.status is 'PENDING,SUCCESS,FAILED';
-comment on wallet_transactions.reference_type is 'WITHDRAW,INCREASE';

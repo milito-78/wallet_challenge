@@ -4,11 +4,8 @@ package enums
 /*
 ENUM(
 
-	DEPOSIT 		= DEPOSIT
+	INCREASE 		= INCREASE
 	WITHDRAW 		= WITHDRAW
-	REFUND 			= REFUND
-	SYSTEM 			= SYSTEM
-	ORDER 			= ORDER
 
 )
 */
