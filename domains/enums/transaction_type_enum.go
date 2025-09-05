@@ -13,9 +13,9 @@ import (
 
 const (
 	// TransactionTypeINCREASE is a TransactionType of type INCREASE.
-	TransactionTypeINCREASE TransactionType = iota + -1
+	TransactionTypeINCREASE TransactionType = iota + 1
 	// TransactionTypeDECREASE is a TransactionType of type DECREASE.
-	TransactionTypeDECREASE TransactionType = iota + 0
+	TransactionTypeDECREASE TransactionType = iota + -2
 )
 
 var ErrInvalidTransactionType = errors.New("not a valid TransactionType")

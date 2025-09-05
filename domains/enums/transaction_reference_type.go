@@ -5,6 +5,7 @@ package enums
 ENUM(
 
 	INCREASE 		= INCREASE
+	DECREASE 		= DECREASE
 	WITHDRAW 		= WITHDRAW
 
 )

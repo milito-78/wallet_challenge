@@ -18,8 +18,6 @@ const (
 	TransactionStatusSUCCESS TransactionStatus = "SUCCESS"
 	// TransactionStatusFAILED is a TransactionStatus of type FAILED.
 	TransactionStatusFAILED TransactionStatus = "FAILED"
-	// TransactionStatusCANCELED is a TransactionStatus of type CANCELED.
-	TransactionStatusCANCELED TransactionStatus = "CANCELED"
 )
 
 var ErrInvalidTransactionStatus = errors.New("not a valid TransactionStatus")
@@ -37,10 +35,9 @@ func (x TransactionStatus) IsValid() bool {
 }
 
 var _TransactionStatusValue = map[string]TransactionStatus{
-	"PENDING":  TransactionStatusPENDING,
-	"SUCCESS":  TransactionStatusSUCCESS,
-	"FAILED":   TransactionStatusFAILED,
-	"CANCELED": TransactionStatusCANCELED,
+	"PENDING": TransactionStatusPENDING,
+	"SUCCESS": TransactionStatusSUCCESS,
+	"FAILED":  TransactionStatusFAILED,
 }
 
 // ParseTransactionStatus attempts to convert a string to a TransactionStatus.

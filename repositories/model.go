@@ -1,13 +1,11 @@
 package repositories
 
 import (
-	"database/sql"
-	"github/spshop/wallet/errors"
-	"github/spshop/wallet/pkg"
-	"log/slog"
+	"github/spshop/wallet/domains"
+	"github/spshop/wallet/domains/enums"
 	"time"
 
-	"github.com/go-sql-driver/mysql"
+	"github.com/shopspring/decimal"
 )
 
 type (
@@ -27,18 +25,66 @@ type (
 	}
 )
 
-func closeRowsQuery(logger *slog.Logger, query *sql.Rows) {
-	err := query.Close()
-	if err != nil {
-		logger.Error("Error during close query!", "err", err)
+type WalletModel struct {
+	Model
+	UserID           int64
+	AvailableBalance decimal.Decimal
+	LockedBalance    decimal.Decimal
+}
+
+func (w *WalletModel) TableName() string {
+	return "wallets"
+}
+
+func (w *WalletModel) ToDomain() *domains.Wallet {
+	if w == nil {
+		return nil
+	}
+
+	return &domains.Wallet{
+		ID:               w.ID,
+		UserID:           w.UserID,
+		AvailableBalance: w.AvailableBalance,
+		LockedBalance:    w.LockedBalance,
+		CreatedAt:        w.CreatedAt,
+		UpdatedAt:        w.UpdatedAt,
 	}
 }
 
-func isUniqueConstraintViolation(err error) bool {
-	var mysqlErr *mysql.MySQLError
-	if errors.As(err, &mysqlErr) {
-		return pkg.ExistsInUint16Array(mysqlErr.Number, []uint16{1062, 1557, 1569, 1586})
+type TransactionModel struct {
+	Identifier
+	WalletID        int64
+	TransactionType enums.TransactionType
+	Amount          decimal.Decimal
+	Status          enums.TransactionStatus
+	ReferenceType   enums.TransactionReferenceType
+	ReferenceID     *int64
+	TrackingNumber  string
+	Description     string
+	ReleaseAt       *time.Time
+	CreatedAt       time.Time
+}
+
+func (w *TransactionModel) TableName() string {
+	return "wallet_transactions"
+}
+
+func (w *TransactionModel) ToDomain() *domains.WalletTransaction {
+	if w == nil {
+		return nil
 	}
 
-	return false
+	return &domains.WalletTransaction{
+		ID:              w.ID,
+		WalletID:        w.WalletID,
+		TransactionType: w.TransactionType,
+		Amount:          w.Amount,
+		Status:          w.Status,
+		ReferenceType:   w.ReferenceType,
+		ReferenceID:     w.ReferenceID,
+		TrackingNumber:  w.TrackingNumber,
+		Description:     w.Description,
+		ReleaseAt:       w.ReleaseAt,
+		CreatedAt:       w.CreatedAt,
+	}
 }

@@ -9,6 +9,7 @@ CREATE TABLE withdrawals (
      ref_number VARCHAR(255) NULL UNIQUE,
      bank_tracking_number VARCHAR(255) NULL UNIQUE,
      metadata JSON NULL,
+     submitted_at TIMESTAMP NULL,
      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );

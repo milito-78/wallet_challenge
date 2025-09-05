@@ -4,8 +4,8 @@ package enums
 /*
 ENUM(
 
-	INCREASE 			= -1
-	DECREASE			= 1
+	INCREASE 			= 1
+	DECREASE			= -1
 
 )
 */

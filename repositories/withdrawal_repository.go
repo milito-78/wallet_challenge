@@ -134,7 +134,7 @@ func (w *WithdrawalRepository) Save(ctx context.Context, withdraw *domains.Withd
 		Where("id = ?", withdraw.ID).
 		Set("status", withdraw.Status).
 		Set("submitted_at", withdraw.SubmittedAt).
-		Set("metadata", withdraw.SubmittedAt).
+		Set("metadata", withdraw.Metadata).
 		Set("ref_number", withdraw.RefNumber).
 		Set("bank_tracking_number", withdraw.BankTrackingNumber).
 		RunWith(w.db).
@@ -318,6 +318,8 @@ func (w *WithdrawalRepository) Paginate(ctx context.Context, filter domains.With
 		Where("(? = '' or tracking_number = ?)", filter.TrackingNumber, filter.TrackingNumber).
 		Where("(? = '' or status = ?)", filter.Status, filter.Status).
 		Where("(? = '' or status = ?)", filter.Status, filter.Status).
+		Where("((? = '' or created_at >= ?) and (? = '' or created_at <= ?))",
+			filter.From, filter.From, filter.To, filter.To).
 		OrderBy(orderBy).
 		Limit(filter.PerPage + 1).
 		Offset((filter.Page - 1) * filter.PerPage).

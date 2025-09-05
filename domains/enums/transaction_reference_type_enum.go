@@ -12,14 +12,12 @@ import (
 )
 
 const (
-	// TransactionReferenceTypeDEPOSIT is a TransactionReferenceType of type DEPOSIT.
-	TransactionReferenceTypeDEPOSIT TransactionReferenceType = "DEPOSIT"
-	// TransactionReferenceTypeWITHDRAW is a TransactionReferenceType of type WITHDRAW.
-	TransactionReferenceTypeWITHDRAW TransactionReferenceType = "WITHDRAW"
-	// TransactionReferenceTypeREFUND is a TransactionReferenceType of type REFUND.
-	TransactionReferenceTypeREFUND TransactionReferenceType = "REFUND"
 	// TransactionReferenceTypeINCREASE is a TransactionReferenceType of type INCREASE.
 	TransactionReferenceTypeINCREASE TransactionReferenceType = "INCREASE"
+	// TransactionReferenceTypeDECREASE is a TransactionReferenceType of type DECREASE.
+	TransactionReferenceTypeDECREASE TransactionReferenceType = "DECREASE"
+	// TransactionReferenceTypeWITHDRAW is a TransactionReferenceType of type WITHDRAW.
+	TransactionReferenceTypeWITHDRAW TransactionReferenceType = "WITHDRAW"
 )
 
 var ErrInvalidTransactionReferenceType = errors.New("not a valid TransactionReferenceType")
@@ -37,10 +35,9 @@ func (x TransactionReferenceType) IsValid() bool {
 }
 
 var _TransactionReferenceTypeValue = map[string]TransactionReferenceType{
-	"DEPOSIT":  TransactionReferenceTypeDEPOSIT,
-	"WITHDRAW": TransactionReferenceTypeWITHDRAW,
-	"REFUND":   TransactionReferenceTypeREFUND,
 	"INCREASE": TransactionReferenceTypeINCREASE,
+	"DECREASE": TransactionReferenceTypeDECREASE,
+	"WITHDRAW": TransactionReferenceTypeWITHDRAW,
 }
 
 // ParseTransactionReferenceType attempts to convert a string to a TransactionReferenceType.

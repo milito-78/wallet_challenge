@@ -7,7 +7,7 @@ CREATE TABLE wallet_transactions (
      reference_type VARCHAR(100) NOT NULL COMMENT 'WITHDRAW,INCREASE',
      reference_id BIGINT NULL,
      tracking_number VARCHAR(255) NOT NULL UNIQUE,
-     description TEXT DEFAULT '',
+     description TEXT NULl,
      release_at TIMESTAMP NULL,
      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

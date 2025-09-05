@@ -21,6 +21,20 @@ type WalletTransaction struct {
 	CreatedAt       time.Time
 }
 
+type WalletTransactionsFilter struct {
+	WalletID       int64
+	TrackingNumber string
+	Status         enums.TransactionStatus
+	ReferenceType  enums.TransactionReferenceType
+	ReferenceID    *int64
+	From           string
+	To             string
+	Page           uint64
+	PerPage        uint64
+	OrderBy        string
+	Sort           enums.Sort
+}
+
 type WalletTransactionsList struct {
 	Data []*WalletTransaction
 	Paginate
