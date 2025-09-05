@@ -22,7 +22,6 @@ type DepositModel struct {
 	Amount         decimal.Decimal
 	Status         enums.DepositStatus
 	TrackingNumber string
-	BankAccount    string
 	RefNumber      string
 	Metadata       sql.RawBytes
 }
@@ -42,7 +41,6 @@ func (d *DepositModel) ToDomain() *domains.Deposit {
 		Amount:         d.Amount,
 		Status:         d.Status,
 		TrackingNumber: d.TrackingNumber,
-		BankAccount:    d.BankAccount,
 		RefNumber:      d.RefNumber,
 		Metadata:       d.Metadata,
 		CreatedAt:      d.CreatedAt,
@@ -82,7 +80,6 @@ func (r *DepositRepository) Create(ctx context.Context, deposit *domains.Deposit
 			deposit.Amount,
 			deposit.Status,
 			deposit.TrackingNumber,
-			deposit.BankAccount,
 			deposit.RefNumber,
 			deposit.Metadata,
 		).
@@ -184,7 +181,6 @@ func (r *DepositRepository) FindByID(ctx context.Context, ID int64) (deposit *do
 		&found.Amount,
 		&found.Status,
 		&found.TrackingNumber,
-		&found.BankAccount,
 		&found.RefNumber,
 		&found.Metadata,
 		&found.CreatedAt,
@@ -212,7 +208,6 @@ func (r *DepositRepository) FindByTrackingNumber(ctx context.Context, trackingNu
 			"amount",
 			"status",
 			"tracking_number",
-			"bank_account",
 			"ref_number",
 			"metadata",
 			"created_at",
@@ -233,7 +228,7 @@ func (r *DepositRepository) FindByTrackingNumber(ctx context.Context, trackingNu
 		return nil, errors.NewDataNotFoundError()
 	}
 
-	if err = rows.Scan(&found.ID, &found.UserID, &found.Amount, &found.Status, &found.TrackingNumber, &found.BankAccount, &found.RefNumber, &found.Metadata, &found.CreatedAt, &found.UpdatedAt); err != nil {
+	if err = rows.Scan(&found.ID, &found.UserID, &found.Amount, &found.Status, &found.TrackingNumber, &found.RefNumber, &found.Metadata, &found.CreatedAt, &found.UpdatedAt); err != nil {
 		logger.Error("Error scanning deposit row", "err", err, "tracking_number", trackingNumber)
 		sentry.CaptureException(err)
 		return nil, errors.NewInternalError(err)
@@ -275,7 +270,6 @@ func (r *DepositRepository) Paginate(ctx context.Context, filter domains.Deposit
 			"amount",
 			"status",
 			"tracking_number",
-			"bank_account",
 			"ref_number",
 			"metadata",
 			"created_at",
@@ -283,7 +277,6 @@ func (r *DepositRepository) Paginate(ctx context.Context, filter domains.Deposit
 		).
 		From(found.TableName()).
 		Where("(? = 0 or user_id = ?)", filter.UserID, filter.UserID).
-		Where("(? = '' or bank_account = ?)", filter.BankAccount, filter.BankAccount).
 		Where("(? = '' or tracking_number = ?)", filter.TrackingNumber, filter.TrackingNumber).
 		Where("(? = '' or status = ?)", filter.Status, filter.Status).
 		OrderBy(orderBy).
@@ -301,7 +294,7 @@ func (r *DepositRepository) Paginate(ctx context.Context, filter domains.Deposit
 
 	for rows.Next() {
 		found = &DepositModel{}
-		err = rows.Scan(&found.ID, &found.UserID, &found.Amount, &found.Status, &found.TrackingNumber, &found.BankAccount, &found.RefNumber, &found.Metadata, &found.CreatedAt, &found.UpdatedAt)
+		err = rows.Scan(&found.ID, &found.UserID, &found.Amount, &found.Status, &found.TrackingNumber, &found.RefNumber, &found.Metadata, &found.CreatedAt, &found.UpdatedAt)
 		if err != nil {
 			sentry.CaptureException(err)
 			logger.Error("Error scanning deposit row during paginate", "err", err)

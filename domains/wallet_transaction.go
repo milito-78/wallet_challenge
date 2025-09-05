@@ -15,6 +15,12 @@ type WalletTransaction struct {
 	Amount          decimal.Decimal
 	Status          enums.TransactionStatus
 	ReferenceID     *int64
-	TrackingNumber  *string
+	TrackingNumber  string
+	Description     string
 	CreatedAt       time.Time
+}
+
+type WalletTransactionsList struct {
+	Data []*WalletTransaction
+	Paginate
 }

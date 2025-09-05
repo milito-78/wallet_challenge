@@ -1,13 +1,16 @@
 CREATE TABLE withdrawals (
-     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+     id BIGSERIAL PRIMARY KEY,
      user_id BIGINT NOT NULL,
-     amount DECIMAL(18,2) NOT NULL,
-     status VARCHAR(100) NOT NULL DEFAULT 'CREATED' COMMENT 'CREATED,PENDING,SUCCESS,FAILED,CANCELED',
+     amount BIGINT NOT NULL CHECK (amount > 0),
+     status VARCHAR(100) NOT NULL DEFAULT 'CREATED',
+     attempt_count INT NOT NULL DEFAULT 0,
      bank_account VARCHAR(100) NOT NULL,
      tracking_number VARCHAR(255) NOT NULL UNIQUE,
      ref_number VARCHAR(255) NULL UNIQUE,
      bank_tracking_number VARCHAR(255) NULL UNIQUE,
      metadata JSON NULL,
-     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+     created_at TIMESTAMP DEFAULT now(),
+     updated_at TIMESTAMP DEFAULT now()
 );
+
+comment on withdrawals.status is 'CREATED,PENDING,SUCCESS,FAILED,CANCELED';
