@@ -2,9 +2,10 @@ package repositories
 
 import (
 	"database/sql"
-	"github/spshop/wallet/domains"
-	"github/spshop/wallet/domains/enums"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/domains"
+	"github.com/milito-78/wallet_challenge/domains/enums"
 
 	"github.com/shopspring/decimal"
 )

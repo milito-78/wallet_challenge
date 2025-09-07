@@ -2,12 +2,13 @@ package deps
 
 import (
 	"context"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/infrastructure/gateways"
-	"github/spshop/wallet/infrastructure/producer"
-	"github/spshop/wallet/repositories"
-	"github/spshop/wallet/services"
-	"github/spshop/wallet/use_cases"
+
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/infrastructure/gateways"
+	"github.com/milito-78/wallet_challenge/infrastructure/producer"
+	"github.com/milito-78/wallet_challenge/repositories"
+	"github.com/milito-78/wallet_challenge/services"
+	"github.com/milito-78/wallet_challenge/use_cases"
 )
 
 type App struct {

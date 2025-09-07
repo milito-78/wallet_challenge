@@ -2,7 +2,8 @@ package deps
 
 import (
 	"database/sql"
-	"github/spshop/wallet/configs"
+
+	"github.com/milito-78/wallet_challenge/configs"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/wagslane/go-rabbitmq"

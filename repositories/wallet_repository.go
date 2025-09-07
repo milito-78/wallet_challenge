@@ -4,14 +4,15 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"github/spshop/wallet/dto"
-	"github/spshop/wallet/pkg"
-	"github/spshop/wallet/repositories/repository_contracts"
 	"time"
 
-	"github/spshop/wallet/domains"
-	"github/spshop/wallet/domains/enums"
-	"github/spshop/wallet/errors"
+	"github.com/milito-78/wallet_challenge/dto"
+	"github.com/milito-78/wallet_challenge/pkg"
+	"github.com/milito-78/wallet_challenge/repositories/repository_contracts"
+
+	"github.com/milito-78/wallet_challenge/domains"
+	"github.com/milito-78/wallet_challenge/domains/enums"
+	"github.com/milito-78/wallet_challenge/errors"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/getsentry/sentry-go"

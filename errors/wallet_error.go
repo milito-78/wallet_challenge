@@ -1,7 +1,7 @@
 package errors
 
 import (
-	"github/spshop/wallet/pkg"
+	"github.com/milito-78/wallet_challenge/pkg"
 )
 
 var ErrorDuplicateTransactionTrackingNumber = New("tracking number is duplicate")

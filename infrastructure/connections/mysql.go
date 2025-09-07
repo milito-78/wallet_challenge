@@ -5,9 +5,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/pkg"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/pkg"
 )
 
 func NewMysqlConnection(ctx context.Context, cfg configs.MysqlConfig) (db *sql.DB, err error) {

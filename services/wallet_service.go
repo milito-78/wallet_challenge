@@ -2,11 +2,12 @@ package services
 
 import (
 	"context"
-	"github/spshop/wallet/domains"
-	"github/spshop/wallet/domains/enums"
-	"github/spshop/wallet/dto"
-	"github/spshop/wallet/repositories/repository_contracts"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/domains"
+	"github.com/milito-78/wallet_challenge/domains/enums"
+	"github.com/milito-78/wallet_challenge/dto"
+	"github.com/milito-78/wallet_challenge/repositories/repository_contracts"
 
 	"github.com/shopspring/decimal"
 )

@@ -1,4 +1,4 @@
-module github/spshop/wallet
+module github.com/milito-78/wallet_challenge
 
 go 1.24.5
 

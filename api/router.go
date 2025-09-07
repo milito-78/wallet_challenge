@@ -4,15 +4,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github/spshop/wallet/api/handlers"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/pkg"
 	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
-	docs "github/spshop/wallet/docs"
+	"github.com/milito-78/wallet_challenge/api/handlers"
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/pkg"
+
+	"github.com/milito-78/wallet_challenge/docs"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo-contrib/echoprometheus"

@@ -1,7 +1,7 @@
 package resources
 
 import (
-	"github/spshop/wallet/domains"
+	"github.com/milito-78/wallet_challenge/domains"
 	"time"
 
 	"github.com/shopspring/decimal"

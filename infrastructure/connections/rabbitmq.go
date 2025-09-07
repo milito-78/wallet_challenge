@@ -2,9 +2,10 @@ package connections
 
 import (
 	"context"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/pkg"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/wagslane/go-rabbitmq"
 )

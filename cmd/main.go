@@ -6,11 +6,12 @@ package main
 
 import (
 	"context"
-	"github/spshop/wallet/cmd/migration"
-	"github/spshop/wallet/cmd/queue"
-	"github/spshop/wallet/cmd/server"
-	_ "github/spshop/wallet/docs"
-	"github/spshop/wallet/pkg"
+
+	"github.com/milito-78/wallet_challenge/cmd/migration"
+	"github.com/milito-78/wallet_challenge/cmd/queue"
+	"github.com/milito-78/wallet_challenge/cmd/server"
+	_ "github.com/milito-78/wallet_challenge/docs"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/spf13/cobra"
 )

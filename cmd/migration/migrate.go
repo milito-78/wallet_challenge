@@ -1,11 +1,12 @@
 package migration
 
 import (
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/infrastructure/connections"
-	"github/spshop/wallet/pkg"
 	"os/signal"
 	"syscall"
+
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/infrastructure/connections"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/spf13/cobra"
 )

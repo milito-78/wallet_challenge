@@ -3,8 +3,9 @@ package services
 import (
 	"context"
 	"fmt"
-	"github/spshop/wallet/errors"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/errors"
 
 	"github.com/redis/go-redis/v9"
 )

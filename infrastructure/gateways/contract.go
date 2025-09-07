@@ -1,6 +1,6 @@
 package gateways
 
-import "github/spshop/wallet/dto"
+import "github.com/milito-78/wallet_challenge/dto"
 
 type Provider interface {
 	GetWithdrawTrackingNumber(data dto.RequestWithdrawDTO) (bankTrackingNumber string, err error)

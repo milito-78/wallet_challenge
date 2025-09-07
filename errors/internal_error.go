@@ -3,7 +3,8 @@ package errors
 import (
 	"errors"
 	"fmt"
-	"github/spshop/wallet/pkg"
+
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/go-playground/validator/v10"
 )

@@ -2,10 +2,11 @@ package consumer
 
 import (
 	"context"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/consumer/handlers"
-	"github/spshop/wallet/infrastructure/connections"
-	"github/spshop/wallet/pkg"
+
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/consumer/handlers"
+	"github.com/milito-78/wallet_challenge/infrastructure/connections"
+	"github.com/milito-78/wallet_challenge/pkg"
 )
 
 type Engine struct {

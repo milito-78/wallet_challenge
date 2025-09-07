@@ -1,8 +1,9 @@
 package handlers
 
 import (
-	"github/spshop/wallet/api/resources"
 	"net/http"
+
+	"github.com/milito-78/wallet_challenge/api/resources"
 
 	"github.com/labstack/echo/v4"
 	"github.com/prometheus/client_golang/prometheus/promhttp"

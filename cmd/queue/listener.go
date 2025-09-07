@@ -2,16 +2,17 @@ package queue
 
 import (
 	"fmt"
-	"github/spshop/wallet/cmd/deps"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/consumer"
-	"github/spshop/wallet/consumer/handlers"
-	"github/spshop/wallet/infrastructure/connections"
-	"github/spshop/wallet/pkg"
 	"os/signal"
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/cmd/deps"
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/consumer"
+	"github.com/milito-78/wallet_challenge/consumer/handlers"
+	"github.com/milito-78/wallet_challenge/infrastructure/connections"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/getsentry/sentry-go"
 	"github.com/spf13/cobra"

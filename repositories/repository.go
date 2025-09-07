@@ -2,9 +2,10 @@ package repositories
 
 import (
 	"database/sql"
-	"github/spshop/wallet/errors"
-	"github/spshop/wallet/pkg"
 	"log/slog"
+
+	"github.com/milito-78/wallet_challenge/errors"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/go-sql-driver/mysql"
 )

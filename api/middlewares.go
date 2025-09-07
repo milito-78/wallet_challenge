@@ -2,8 +2,9 @@ package api
 
 import (
 	"context"
-	"github/spshop/wallet/pkg"
 	"log/slog"
+
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	sentryecho "github.com/getsentry/sentry-go/echo"
 	"github.com/labstack/echo/v4"

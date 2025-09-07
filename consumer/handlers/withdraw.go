@@ -3,10 +3,11 @@ package handlers
 import (
 	"context"
 	"encoding/json"
-	"github/spshop/wallet/consumer/handlers/messages"
-	"github/spshop/wallet/infrastructure/producer"
-	"github/spshop/wallet/pkg"
-	"github/spshop/wallet/use_cases"
+
+	"github.com/milito-78/wallet_challenge/consumer/handlers/messages"
+	"github.com/milito-78/wallet_challenge/infrastructure/producer"
+	"github.com/milito-78/wallet_challenge/pkg"
+	"github.com/milito-78/wallet_challenge/use_cases"
 )
 
 type WithdrawHandler struct {

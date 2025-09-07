@@ -2,8 +2,9 @@ package repository_contracts
 
 import (
 	"context"
-	"github/spshop/wallet/domains"
-	"github/spshop/wallet/dto"
+
+	"github.com/milito-78/wallet_challenge/domains"
+	"github.com/milito-78/wallet_challenge/dto"
 
 	"github.com/shopspring/decimal"
 )

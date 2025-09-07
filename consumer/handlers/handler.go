@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"github/spshop/wallet/cmd/deps"
+	"github.com/milito-78/wallet_challenge/cmd/deps"
 )
 
 type Handler struct {

@@ -2,8 +2,9 @@ package consumer
 
 import (
 	"context"
-	"github/spshop/wallet/errors"
-	"github/spshop/wallet/pkg"
+
+	"github.com/milito-78/wallet_challenge/errors"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/wagslane/go-rabbitmq"
 )

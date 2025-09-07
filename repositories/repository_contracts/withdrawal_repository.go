@@ -2,7 +2,8 @@ package repository_contracts
 
 import (
 	"context"
-	"github/spshop/wallet/domains"
+
+	"github.com/milito-78/wallet_challenge/domains"
 )
 
 type WithdrawalsRepository interface {

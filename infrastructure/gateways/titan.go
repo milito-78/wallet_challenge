@@ -3,9 +3,10 @@ package gateways
 import (
 	"errors"
 	"fmt"
-	"github/spshop/wallet/dto"
 	"math/rand"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/dto"
 )
 
 type Titan struct {

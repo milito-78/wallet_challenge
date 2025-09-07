@@ -1,16 +1,17 @@
 package handlers
 
 import (
-	"github/spshop/wallet/api/requests"
-	"github/spshop/wallet/api/resources"
-	"github/spshop/wallet/domains"
-	"github/spshop/wallet/domains/enums"
-	"github/spshop/wallet/dto"
-	"github/spshop/wallet/errors"
-	"github/spshop/wallet/use_cases"
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/api/requests"
+	"github.com/milito-78/wallet_challenge/api/resources"
+	"github.com/milito-78/wallet_challenge/domains"
+	"github.com/milito-78/wallet_challenge/domains/enums"
+	"github.com/milito-78/wallet_challenge/dto"
+	"github.com/milito-78/wallet_challenge/errors"
+	"github.com/milito-78/wallet_challenge/use_cases"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v4"

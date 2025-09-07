@@ -2,15 +2,16 @@ package server
 
 import (
 	"context"
-	"github/spshop/wallet/api"
-	"github/spshop/wallet/api/handlers"
-	"github/spshop/wallet/cmd/deps"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/infrastructure/connections"
-	"github/spshop/wallet/pkg"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/api"
+	"github.com/milito-78/wallet_challenge/api/handlers"
+	"github.com/milito-78/wallet_challenge/cmd/deps"
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/infrastructure/connections"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/getsentry/sentry-go"
 	"github.com/spf13/cobra"

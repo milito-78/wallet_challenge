@@ -3,8 +3,9 @@ package pkg
 import (
 	"context"
 	"errors"
-	"github/spshop/wallet/configs"
 	"log/slog"
+
+	"github.com/milito-78/wallet_challenge/configs"
 
 	"github.com/getsentry/sentry-go"
 )

@@ -1,8 +1,9 @@
 package dto
 
 import (
-	"github/spshop/wallet/domains/enums"
 	"time"
+
+	"github.com/milito-78/wallet_challenge/domains/enums"
 
 	"github.com/shopspring/decimal"
 )

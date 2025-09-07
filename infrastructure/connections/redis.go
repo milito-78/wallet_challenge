@@ -3,8 +3,8 @@ package connections
 import (
 	"context"
 	"fmt"
-	"github/spshop/wallet/configs"
-	"github/spshop/wallet/pkg"
+	"github.com/milito-78/wallet_challenge/configs"
+	"github.com/milito-78/wallet_challenge/pkg"
 
 	"github.com/redis/go-redis/v9"
 )
