@@ -155,6 +155,5 @@ func (w WalletUseCase) produceWithdraw(ctx context.Context, withdraw messages.Pr
 }
 
 //TODO
-// error handling
 // swagger
 // redo payment

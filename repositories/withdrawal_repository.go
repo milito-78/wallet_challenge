@@ -29,6 +29,31 @@ type WithdrawalModel struct {
 	SubmittedAt        *time.Time
 }
 
+func NewWithdrawalModelFromDomain(withdrawal *domains.Withdrawal) *WithdrawalModel {
+	model := &WithdrawalModel{
+		Model: Model{
+			Identifier{ID: withdrawal.ID},
+			Dates{CreatedAt: withdrawal.CreatedAt, UpdatedAt: withdrawal.UpdatedAt},
+		},
+		UserID:         withdrawal.UserID,
+		Amount:         withdrawal.Amount,
+		Status:         withdrawal.Status,
+		TrackingNumber: withdrawal.TrackingNumber,
+		BankAccount:    withdrawal.BankAccount,
+		Metadata:       withdrawal.Metadata,
+		SubmittedAt:    withdrawal.SubmittedAt,
+	}
+
+	if withdrawal.BankTrackingNumber != "" {
+		model.BankTrackingNumber = withdrawal.BankTrackingNumber
+	}
+	if withdrawal.RefNumber != "" {
+		model.BankTrackingNumber = withdrawal.RefNumber
+	}
+
+	return model
+}
+
 func (w *WithdrawalModel) TableName() string {
 	return "withdrawals"
 }
@@ -65,7 +90,7 @@ func NewWithdrawalRepository(db *sql.DB) repository_contracts.WithdrawalsReposit
 func (w *WithdrawalRepository) Create(ctx context.Context, withdraw *domains.Withdrawal) (created *domains.Withdrawal, err error) {
 	var (
 		logger       = pkg.GetLoggerFromContext(ctx).With("scope", "WithdrawalRepository@Create")
-		tmp          = WithdrawalModel{}
+		tmp          = NewWithdrawalModelFromDomain(withdraw)
 		result       sql.Result
 		lastInsertID int64
 	)
@@ -124,7 +149,7 @@ func (w *WithdrawalRepository) Create(ctx context.Context, withdraw *domains.Wit
 func (w *WithdrawalRepository) Save(ctx context.Context, withdraw *domains.Withdrawal) (err error) {
 	var (
 		logger = pkg.GetLoggerFromContext(ctx).With("scope", "WithdrawalRepository@Save")
-		tmp    WithdrawalModel
+		tmp    = NewWithdrawalModelFromDomain(withdraw)
 		rows   int64
 		query  sql.Result
 	)
