@@ -2,6 +2,8 @@ BINARY=bin/
 DOCKER_ENV=.env.docker
 UP_FLAGS?=
 DOWN_FLAGS?=
+W_QUEUE_GROUP=withdraws:wallet_exchange
+C_QUEUE_GROUP=credit_consume:wallet_exchange
 .PHONY: init tidy vendor docker_build docker_up_background mysql_up mysql_down
 
 init: tidy vendor
@@ -27,6 +29,9 @@ migration_up:
 
 migration_down:
 	go run ./cmd migrate --down
+
+run_listener:
+	go run ./cmd consumer --queue-group=${W_QUEUE_GROUP} --queue-group=${C_QUEUE_GROUP}
 
 tidy:
 	go mod tidy

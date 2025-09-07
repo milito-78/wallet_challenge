@@ -435,7 +435,7 @@ func (w *WalletRepository) UnlockBalance(ctx context.Context, userID int64, amou
 		return err
 	}
 
-	if transaction.Status != enums.TransactionStatusPENDING {
+	if transaction.IsUnlockable() {
 		return errors.NewErrorTransactionStatusCannotChange(string(transaction.Status), string(enums.TransactionStatusFAILED))
 	}
 
@@ -495,7 +495,7 @@ func (w *WalletRepository) CommitLockedBalance(ctx context.Context, userID int64
 		return errors.NewErrorNotEnoughLockedBalance()
 	}
 
-	if transaction.Status != enums.TransactionStatusPENDING {
+	if transaction.IsUnlockable() {
 		return errors.NewErrorTransactionStatusCannotChange(string(transaction.Status), string(enums.TransactionStatusSUCCESS))
 	}
 

@@ -13,79 +13,7 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/getsentry/sentry-go"
-	"github.com/shopspring/decimal"
 )
-
-type WithdrawalModel struct {
-	Model
-	UserID             int64
-	AttemptCount       int64
-	Amount             decimal.Decimal
-	Status             enums.WithdrawStatus
-	TrackingNumber     string
-	BankAccount        string
-	RefNumber          sql.NullString
-	BankTrackingNumber sql.NullString
-	Metadata           sql.RawBytes
-	SubmittedAt        *time.Time
-}
-
-func NewWithdrawalModelFromDomain(withdrawal *domains.Withdrawal) *WithdrawalModel {
-	model := &WithdrawalModel{
-		Model: Model{
-			Identifier{ID: withdrawal.ID},
-			Dates{CreatedAt: withdrawal.CreatedAt, UpdatedAt: withdrawal.UpdatedAt},
-		},
-		UserID:         withdrawal.UserID,
-		Amount:         withdrawal.Amount,
-		Status:         withdrawal.Status,
-		TrackingNumber: withdrawal.TrackingNumber,
-		BankAccount:    withdrawal.BankAccount,
-		Metadata:       withdrawal.Metadata,
-		SubmittedAt:    withdrawal.SubmittedAt,
-		AttemptCount:   withdrawal.AttemptCount,
-	}
-
-	if withdrawal.BankTrackingNumber != "" {
-		model.BankTrackingNumber = sql.NullString{
-			String: withdrawal.BankTrackingNumber,
-			Valid:  true,
-		}
-	}
-	if withdrawal.RefNumber != "" {
-		model.BankTrackingNumber = sql.NullString{
-			String: withdrawal.RefNumber,
-			Valid:  true,
-		}
-	}
-
-	return model
-}
-
-func (w *WithdrawalModel) TableName() string {
-	return "withdrawals"
-}
-
-func (w *WithdrawalModel) ToDomain() *domains.Withdrawal {
-	if w == nil {
-		return nil
-	}
-
-	return &domains.Withdrawal{
-		ID:                 w.ID,
-		UserID:             w.UserID,
-		Amount:             w.Amount,
-		Status:             w.Status,
-		TrackingNumber:     w.TrackingNumber,
-		BankAccount:        w.BankAccount,
-		RefNumber:          w.RefNumber.String,
-		BankTrackingNumber: w.BankTrackingNumber.String,
-		Metadata:           w.Metadata,
-		SubmittedAt:        w.SubmittedAt,
-		CreatedAt:          w.CreatedAt,
-		UpdatedAt:          w.UpdatedAt,
-	}
-}
 
 type WithdrawalRepository struct {
 	db *sql.DB

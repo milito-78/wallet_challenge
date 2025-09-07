@@ -23,6 +23,10 @@ type Withdrawal struct {
 	UpdatedAt          time.Time
 }
 
+func (w Withdrawal) ReachMaxAttempt() bool {
+	return w.AttemptCount > 4
+}
+
 type WithdrawalsFilter struct {
 	UserID         int64
 	TrackingNumber string

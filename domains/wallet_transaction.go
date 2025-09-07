@@ -21,6 +21,10 @@ type WalletTransaction struct {
 	CreatedAt       time.Time
 }
 
+func (w WalletTransaction) IsUnlockable() bool {
+	return w.Status != enums.TransactionStatusPENDING
+}
+
 type WalletTransactionsFilter struct {
 	WalletID       int64
 	TrackingNumber string

@@ -37,7 +37,7 @@ func (s *WithdrawService) StartProcessingWithdraw(ctx context.Context, trackingN
 		return withdraw, err
 	}
 
-	if withdraw.AttemptCount > 4 {
+	if withdraw.ReachMaxAttempt() {
 		return withdraw, errors.NewErrorWithdrawMaxAttempts()
 	}
 
