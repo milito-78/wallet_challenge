@@ -26,9 +26,9 @@ type WalletTransactionsFilter struct {
 	TrackingNumber string
 	Status         enums.TransactionStatus
 	ReferenceType  enums.TransactionReferenceType
-	ReferenceID    *int64
-	From           string
-	To             string
+	ReferenceID    int64
+	From           time.Time
+	To             time.Time
 	Page           uint64
 	PerPage        uint64
 	OrderBy        string

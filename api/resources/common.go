@@ -2,7 +2,13 @@ package resources
 
 import (
 	"fmt"
+	"github/spshop/wallet/errors"
+	"github/spshop/wallet/pkg"
+	"log/slog"
+	"net/http"
 	"time"
+
+	"github.com/labstack/echo/v4"
 )
 
 type JSONTime time.Time
@@ -16,26 +22,17 @@ func (t *JSONTime) MarshalJSON() ([]byte, error) {
 }
 
 type MetaData struct {
-	Page       uint64 `json:"page"`
-	PerPage    uint64 `json:"per_page"`
-	NextPage   bool   `json:"next_page"`
-	Count      int    `json:"count"`
-	TotalCount int    `json:"total_count,omitempty"`
-}
-
-type Response[T any] struct {
-	BaseResponse
-	Data T `json:"data"`
+	Page             uint64 `json:"page"`
+	PerPage          uint64 `json:"per_page"`
+	NextPage         bool   `json:"next_page"`
+	PrevPage         bool   `json:"prev_page"`
+	Count            int    `json:"count"`
+	IsSimplePaginate bool   `json:"is_simple_paginate"`
 }
 
 type BaseResponse struct {
 	Message string `json:"message"`
 	Success bool   `json:"success"`
-}
-
-type ErrorDataResponse[T any] struct {
-	Response[T]
-	Error []string `json:"errors"`
 }
 
 type ErrorResponse struct {
@@ -45,32 +42,7 @@ type ErrorResponse struct {
 
 type ValidationErrorResponse struct {
 	ErrorResponse
-	Bags map[string]string `json:"bags"`
-}
-
-type PaginateResponse[T any] struct {
-	Response[T]
-	Paginate MetaData `json:"meta"`
-}
-
-func NewResponse[T any](message string, success bool, data T) Response[T] {
-	return Response[T]{
-		Data: data,
-		BaseResponse: BaseResponse{
-			Message: message,
-			Success: success,
-		},
-	}
-}
-
-func NewSuccess[T any](message string, data T) Response[T] {
-	return Response[T]{
-		Data: data,
-		BaseResponse: BaseResponse{
-			Message: message,
-			Success: true,
-		},
-	}
+	Bags map[string][]any `json:"bags"`
 }
 
 func NewMessage(message string, success bool) BaseResponse {
@@ -87,32 +59,6 @@ func NewError(message string, errors ...string) ErrorResponse {
 			Success: false,
 		},
 		Error: errors,
-	}
-}
-
-func NewErrorData[T any](message string, data T, errors ...string) ErrorDataResponse[T] {
-	return ErrorDataResponse[T]{
-		Response: Response[T]{
-			BaseResponse: BaseResponse{
-				Message: message,
-				Success: false,
-			},
-			Data: data,
-		},
-		Error: errors,
-	}
-}
-
-func NewValidationError(bags map[string]string, errors ...string) ValidationErrorResponse {
-	return ValidationErrorResponse{
-		ErrorResponse: ErrorResponse{
-			BaseResponse: BaseResponse{
-				Message: "Validation Error",
-				Success: false,
-			},
-			Error: errors,
-		},
-		Bags: bags,
 	}
 }
 
@@ -136,9 +82,48 @@ func NewNotFoundError(errors ...string) ErrorResponse {
 	}
 }
 
-func NewPaginateResponse[T any](message string, data T, metadata MetaData) PaginateResponse[T] {
-	return PaginateResponse[T]{
-		Response: NewResponse[T](message, true, data),
-		Paginate: metadata,
+func ToEchoErrorResponse(c echo.Context, err error) error {
+	if err == nil {
+		return c.NoContent(http.StatusNoContent)
+	}
+
+	var customType *pkg.Error
+	res := ErrorResponse{}
+	switch {
+	case errors.As(err, &customType):
+		res.BaseResponse.Success = false
+		res.BaseResponse.Message = customType.Message
+		if toHttpStatusCode(customType.Code) == http.StatusUnprocessableEntity {
+			return c.JSON(http.StatusUnprocessableEntity, ValidationErrorResponse{
+				ErrorResponse: res,
+				Bags:          customType.Metadata,
+			})
+		}
+
+		return c.JSON(toHttpStatusCode(customType.Code), res)
+	default:
+		res.BaseResponse.Success = false
+		res.BaseResponse.Message = err.Error()
+		return c.JSON(http.StatusInternalServerError, res)
+	}
+}
+
+func toHttpStatusCode(eType pkg.ErrorCode) int {
+	switch eType {
+	case pkg.ErrorTypeInternal:
+		return http.StatusInternalServerError
+	case pkg.ErrorTypeBadRequest:
+		return http.StatusBadRequest
+	case pkg.ErrorTypeValidation:
+		return http.StatusUnprocessableEntity
+	case pkg.ErrorTypeUnauthenticated:
+		return http.StatusUnauthorized
+	case pkg.ErrorTypeForbidden:
+		return http.StatusForbidden
+	case pkg.ErrorTypeNotFound:
+		return http.StatusNotFound
+	default:
+		slog.Error("unknown error type in toHttpStatusCode", "type", eType)
+		return http.StatusInternalServerError
 	}
 }

@@ -1,0 +1,23 @@
+services:
+  rabbitmq:
+    build:
+      context: .
+      dockerfile: docker/rabbitmq/Dockerfile
+    container_name: rabbitmq
+    ports:
+      - "${RBMQ_PORT:-5672}:5672"
+      - "${RBMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RBMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RBMQ_PASSWORD:-guest}
+    networks:
+      - wallet_network
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  wallet_network:
+    driver: bridge

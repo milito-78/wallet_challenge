@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"github/spshop/wallet/cmd/migration"
+	"github/spshop/wallet/cmd/queue"
 	"github/spshop/wallet/cmd/server"
 	"github/spshop/wallet/pkg"
+	_ "time/tzdata"
 
 	"github.com/spf13/cobra"
 )
@@ -42,5 +44,6 @@ func init() {
 	rootCmd.AddCommand(
 		server.Cmd,
 		migration.Cmd,
+		queue.Cmd,
 	)
 }

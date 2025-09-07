@@ -2,21 +2,24 @@ package connections
 
 import (
 	"context"
+	"github/spshop/wallet/configs"
 	"github/spshop/wallet/pkg"
 	"time"
 
 	"github.com/wagslane/go-rabbitmq"
 )
 
-func NewRabbitMQConnection(ctx context.Context, amqpURL string, vhost string) (conn *rabbitmq.Conn, err error) {
+func NewRabbitMQConnection(ctx context.Context, config configs.RabbitMqConfig) (conn *rabbitmq.Conn, err error) {
 	var (
 		logger = pkg.GetLoggerFromContext(ctx).With("scope", "func@NewRabbitMQConnection")
 	)
 	conn, err = rabbitmq.NewConn(
-		amqpURL,
-		rabbitmq.WithConnectionOptionsConfig(rabbitmq.Config{
-			Vhost:     vhost,
-			Heartbeat: 10 * time.Second},
+		config.Uri(),
+		rabbitmq.WithConnectionOptionsConfig(
+			rabbitmq.Config{
+				Vhost:     config.Vhost,
+				Heartbeat: 10 * time.Second,
+			},
 		),
 	)
 	if err != nil {

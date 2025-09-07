@@ -5,11 +5,11 @@ import (
 )
 
 type Handler struct {
-	//TODO handler object should be placed in here
+	WalletHandler *WalletHandler
 }
 
 func NewHandler(app *deps.App) *Handler {
 	return &Handler{
-		//Handlers
+		WalletHandler: NewWalletHandler(app.WalletUseCase),
 	}
 }

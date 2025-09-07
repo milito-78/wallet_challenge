@@ -51,7 +51,12 @@ var Cmd = &cobra.Command{
 			panic(err)
 		}
 		requirements.MysqlConnection = db
-
+		rConn, err := connections.NewRabbitMQConnection(ctx, requirements.Config.Rabbitmq)
+		if err != nil {
+			logger.Error("Error connecting to rabbitmq and goes to panic", "error", err)
+			panic(err)
+		}
+		requirements.RabbitMQConn = rConn
 		//Resolve app
 		app := deps.New(ctx, requirements)
 

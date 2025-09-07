@@ -521,8 +521,8 @@ func (w *WalletRepository) TransactionPaginate(ctx context.Context, filter domai
 		Where("(? = '' or status = ?)", filter.Status, filter.Status).
 		Where("(? = '' or reference_type = ?)", filter.ReferenceType, filter.ReferenceType).
 		Where("(? = '' or reference_id = ?)", filter.ReferenceID, filter.ReferenceID).
-		Where("((? = '' or created_at >= ?) and (? = '' or created_at <= ?))",
-			filter.From, filter.From, filter.To, filter.To).
+		Where("(?  or created_at >= ?) ", filter.From.IsZero(), filter.From).
+		Where("(?  or created_at <= ?) ", filter.To.IsZero(), filter.To).
 		OrderBy(orderBy).
 		Limit(filter.PerPage + 1).
 		Offset((filter.Page - 1) * filter.PerPage).
