@@ -28,7 +28,7 @@ func NewWalletRepository(db *sql.DB) repository_contracts.WalletsRepository {
 
 func (w *WalletRepository) findWalletForUser(ctx context.Context, runner squirrel.BaseRunner, userID int64) (wallet *WalletModel, err error) {
 	var (
-		logger       = pkg.GetLoggerFromContext(ctx).With("scope", "WalletRepository@FindOrCreateByUserID", "user_id", userID)
+		logger       = pkg.GetLoggerFromContext(ctx).With("scope", "WalletRepository@findWalletForUser", "user_id", userID)
 		find         = &WalletModel{}
 		row          squirrel.RowScanner
 		result       sql.Result
@@ -104,10 +104,11 @@ func (w *WalletRepository) findTransactionByTrackingNumber(ctx context.Context, 
 	var (
 		logger = pkg.GetLoggerFromContext(ctx).With("scope", "WalletRepository@findTransactionByTrackingNumber", "wallet", walletID)
 		row    squirrel.RowScanner
+		rows   *sql.Rows
 	)
 	find = &TransactionModel{}
 
-	row = squirrel.
+	rows, err = squirrel.
 		Select(
 			"id",
 			"wallet_id",
@@ -125,7 +126,17 @@ func (w *WalletRepository) findTransactionByTrackingNumber(ctx context.Context, 
 		Where("wallet_id = ?", walletID).
 		Where("tracking_number = ?", trackingNumber).
 		RunWith(runner).
-		QueryRowContext(ctx)
+		QueryContext(ctx)
+
+	if err != nil {
+		logger.Error("Error during get withdraw", "err", err)
+		return nil, errors.NewInternalError(err)
+	}
+	defer closeRowsQuery(logger, rows)
+	if !rows.Next() {
+		// No rows found
+		return nil, errors.NewDataNotFoundError()
+	}
 
 	if err = row.Scan(
 		&find.ID,
@@ -141,26 +152,49 @@ func (w *WalletRepository) findTransactionByTrackingNumber(ctx context.Context, 
 		&find.CreatedAt,
 	); err != nil {
 		logger.Error("error during get transaction", "err", err)
-		return nil, err
+		sentry.CaptureException(err)
+		return nil, errors.NewInternalError(err)
 	}
 
 	return find, nil
 }
 
-func (w *WalletRepository) updateWalletBalances(ctx context.Context, runner squirrel.BaseRunner, wallet *domains.Wallet) error {
-	_, err := squirrel.
+func (w *WalletRepository) updateWalletBalances(ctx context.Context, runner squirrel.BaseRunner, wallet *domains.Wallet) (err error) {
+	var (
+		logger = pkg.GetLoggerFromContext(ctx).With("scope", "WalletRepository@updateWalletBalances", "wallet", wallet)
+		row    sql.Result
+		rows   int64
+	)
+
+	row, err = squirrel.
 		Update((&WalletModel{}).TableName()).
 		Set("available_balance", wallet.AvailableBalance).
 		Set("locked_balance", wallet.LockedBalance).
 		Where("id = ?", wallet.ID).
 		RunWith(runner).
 		ExecContext(ctx)
+
+	if err != nil {
+		sentry.CaptureException(err)
+		logger.Error("error during update wallet balance", "err", err)
+		return errors.NewInternalError(err)
+	}
+
+	if rows, err = row.RowsAffected(); err != nil {
+		return errors.NewInternalError(err)
+	} else if rows <= 0 {
+		return errors.NewInternalError(fmt.Errorf("no rows affected"))
+	}
+
 	return err
 }
 
-func (w *WalletRepository) insertTransaction(ctx context.Context, runner squirrel.BaseRunner, transaction *domains.WalletTransaction) error {
-	tr := TransactionModel{}
-	_, err := squirrel.
+func (w *WalletRepository) insertTransaction(ctx context.Context, runner squirrel.BaseRunner, transaction *domains.WalletTransaction) (err error) {
+	var (
+		logger = pkg.GetLoggerFromContext(ctx).With("scope", "WalletRepository@insertTransaction", "transaction", transaction)
+		tr     = TransactionModel{}
+	)
+	_, err = squirrel.
 		Insert(tr.TableName()).
 		Columns("wallet_id", "transaction_type", "reference_type", "reference_id", "amount", "status", "tracking_number", "description").
 		Values(
@@ -175,11 +209,13 @@ func (w *WalletRepository) insertTransaction(ctx context.Context, runner squirre
 		).
 		RunWith(runner).
 		ExecContext(ctx)
+
 	if err != nil {
 		if isUniqueConstraintViolation(err) {
-			//TODO check duplicate problem error
-			return errors.NewInternalError(err)
+			return errors.NewErrorDuplicateTransactionTrackingNumber("tracking_number", "The tracking_number exists")
 		}
+		sentry.CaptureException(err)
+		logger.Error("error during insert transaction", "err", err)
 		return errors.NewInternalError(err)
 	}
 
@@ -198,7 +234,7 @@ func (w *WalletRepository) changeTransactionStatus(ctx context.Context, runner s
 }
 
 func (w *WalletRepository) FindByUserID(ctx context.Context, userID int64) (wallet *domains.Wallet, err error) {
-	find := &WalletModel{}
+	var find *WalletModel
 	find, err = w.findWalletForUser(ctx, w.db, userID)
 	if err != nil {
 		return nil, err
@@ -241,7 +277,6 @@ func (w *WalletRepository) IncreaseBalance(ctx context.Context, data dto.Increas
 			TrackingNumber:  data.TrackingNumber,
 		},
 	); err != nil {
-		//TODO check tracking number duplicate
 		return err
 	}
 
@@ -263,7 +298,7 @@ func (w *WalletRepository) DecreaseBalance(ctx context.Context, data dto.Decreas
 	tx, err = w.db.BeginTx(ctx, nil)
 	if err != nil {
 		logger.Error("error during start transaction", "err", err)
-		return err
+		return errors.NewInternalError(err)
 	}
 	defer func() {
 		if err != nil {
@@ -277,8 +312,7 @@ func (w *WalletRepository) DecreaseBalance(ctx context.Context, data dto.Decreas
 	}
 
 	if wallet.AvailableBalance.LessThan(data.Amount) {
-		//TODO error changes
-		return errors.New("insufficient funds")
+		return errors.NewErrorNotEnoughAvailableBalance()
 	}
 
 	if err = w.insertTransaction(
@@ -293,7 +327,6 @@ func (w *WalletRepository) DecreaseBalance(ctx context.Context, data dto.Decreas
 			TrackingNumber:  data.TrackingNumber,
 		},
 	); err != nil {
-		//TODO check tracking number duplicate
 		return err
 	}
 
@@ -315,8 +348,9 @@ func (w *WalletRepository) LockBalance(ctx context.Context, data dto.LockedBalan
 	tx, err = w.db.BeginTx(ctx, nil)
 	if err != nil {
 		logger.Error("error during start transaction", "err", err)
-		return err
+		return errors.NewInternalError(err)
 	}
+
 	defer func() {
 		if err != nil {
 			tx.Rollback()
@@ -334,7 +368,7 @@ func (w *WalletRepository) LockBalance(ctx context.Context, data dto.LockedBalan
 	}
 
 	if transactionType != enums.TransactionTypeINCREASE && wallet.AvailableBalance.LessThan(data.Amount) {
-		return errors.New("insufficient funds")
+		return errors.NewErrorNotEnoughAvailableBalance()
 	}
 
 	if err = w.insertTransaction(
@@ -390,16 +424,19 @@ func (w *WalletRepository) UnlockBalance(ctx context.Context, userID int64, amou
 	}
 
 	if wallet.LockedBalance.LessThan(amount) {
-		return errors.New("locked balance insufficient")
+		return errors.NewErrorNotEnoughLockedBalance()
 	}
 
 	transaction, err = w.findTransactionByTrackingNumber(ctx, tx, wallet.ID, trackingNumber)
 	if err != nil {
-		return errors.NewInternalError(err)
+		if pkg.IsSentinelError(err, errors.ErrorDataNotFound) {
+			return errors.NewInternalError(errors.New("invalid transaction"))
+		}
+		return err
 	}
 
 	if transaction.Status != enums.TransactionStatusPENDING {
-		return errors.New("transaction was changed before")
+		return errors.NewErrorTransactionStatusCannotChange(string(transaction.Status), string(enums.TransactionStatusFAILED))
 	}
 
 	err = w.changeTransactionStatus(ctx, tx, transaction.ID, enums.TransactionStatusFAILED, description)
@@ -444,24 +481,27 @@ func (w *WalletRepository) CommitLockedBalance(ctx context.Context, userID int64
 
 	transaction, err = w.findTransactionByTrackingNumber(ctx, tx, wallet.ID, trackingNumber)
 	if err != nil {
-		return errors.NewInternalError(err)
+		if pkg.IsSentinelError(err, errors.ErrorDataNotFound) {
+			return errors.NewInternalError(errors.New("invalid transaction"))
+		}
+		return err
 	}
 
 	if !transaction.Amount.Equal(amount) {
-		return errors.New("transaction amount problem")
+		return errors.NewErrorAmountProblem(amount.StringFixed(0), transaction.Amount.StringFixed(0))
 	}
 
 	if wallet.LockedBalance.LessThan(amount) {
-		return errors.New("locked balance insufficient")
+		return errors.NewErrorNotEnoughLockedBalance()
 	}
 
 	if transaction.Status != enums.TransactionStatusPENDING {
-		return errors.New("transaction was changed before")
+		return errors.NewErrorTransactionStatusCannotChange(string(transaction.Status), string(enums.TransactionStatusSUCCESS))
 	}
 
 	err = w.changeTransactionStatus(ctx, tx, transaction.ID, enums.TransactionStatusSUCCESS, description)
 	if err != nil {
-		return errors.NewInternalError(err)
+		return err
 	}
 
 	wallet.LockedBalance = wallet.LockedBalance.Sub(amount)

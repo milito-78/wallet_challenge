@@ -10,6 +10,7 @@ import (
 
 var ErrorRouteNotFound = errors.New("route not found")
 var ErrorDataNotFound = errors.New("data not found")
+var ErrorDuplicateEntry = New("duplicate entry")
 
 func NewInternalError(originalError error) error {
 	err := pkg.NewError(
@@ -56,5 +57,17 @@ func NewBindingRequestError(validationError validator.ValidationErrors) error {
 		err.AddMetadata(field.Field(), fmt.Sprintf("failed on '%s' tag", field.Tag()))
 	}
 
+	return err
+}
+
+func NewErrorDuplicateEntry(field string) error {
+	err := pkg.NewError(
+		"Bad Request",
+		pkg.ErrorTypeBadRequest,
+		ErrorDuplicateEntry,
+		nil,
+	)
+
+	err.AddMetadata("field_name", field)
 	return err
 }

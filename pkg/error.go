@@ -86,6 +86,10 @@ func (e *Error) GetSentinel() error {
 	return e.Sentinel
 }
 
+func (e *Error) IsSentinel(err error) bool {
+	return errors.Is(e.Sentinel, err)
+}
+
 func IsSentinelError(err error, sentinelError error) bool {
 	if err == nil {
 		return false

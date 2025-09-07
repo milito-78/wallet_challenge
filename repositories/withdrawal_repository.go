@@ -100,8 +100,7 @@ func (w *WithdrawalRepository) Create(ctx context.Context, withdraw *domains.Wit
 	if err != nil {
 		if isUniqueConstraintViolation(err) {
 			logger.Error("mysql [DUPLICATE] error during insert withdraw:", "tracking_number", withdraw.TrackingNumber, "err", err)
-			//TODO change error type
-			return nil, errors.NewInternalError(err)
+			return nil, errors.NewErrorDuplicateWithdrawTrackingNumber("tracking_number", "The tracking_number exists")
 		}
 		logger.Error("Error during insert withdraw", "err", err, "withdraw", withdraw)
 		sentry.CaptureException(fmt.Errorf("failed to insert withdraw: {user_id: %d  tracking_number: %s  amount: %s error %v", withdraw.UserID, withdraw.TrackingNumber, withdraw.Amount.StringFixed(2), err))
