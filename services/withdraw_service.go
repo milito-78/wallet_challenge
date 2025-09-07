@@ -37,10 +37,21 @@ func (s *WithdrawService) StartProcessingWithdraw(ctx context.Context, trackingN
 		return err
 	}
 
-	if withdraw.Status != enums.WithdrawStatusCREATED {
-		return errors.NewInternalError(errors.New("status is not pending"))
+	if withdraw.AttemptCount > 4 {
+		return errors.NewErrorWithdrawMaxAttempts()
 	}
 
+	if withdraw.Status == enums.WithdrawStatusPENDING {
+		withdraw.AttemptCount++
+		withdraw.Metadata = metadata
+		return s.Save(ctx, withdraw)
+	}
+
+	if withdraw.Status != enums.WithdrawStatusCREATED {
+		return errors.NewErrorWithdrawIsNotStartable()
+	}
+
+	withdraw.AttemptCount++
 	withdraw.Status = enums.WithdrawStatusPENDING
 	withdraw.Metadata = metadata
 	return s.Save(ctx, withdraw)

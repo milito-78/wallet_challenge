@@ -7,6 +7,7 @@ import (
 	"github/spshop/wallet/domains"
 	"github/spshop/wallet/domains/enums"
 	"github/spshop/wallet/dto"
+	"github/spshop/wallet/errors"
 	"github/spshop/wallet/infrastructure/gateways"
 	"github/spshop/wallet/infrastructure/producer"
 	"github/spshop/wallet/pkg"
@@ -96,10 +97,44 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 	if err != nil {
 		return err
 	}
+
+	if err = w.withdrawService.StartProcessingWithdraw(ctx, trackingNumber, nil); err != nil {
+		if !pkg.IsSentinelError(err, errors.ErrorWithdrawMaxAttempts) {
+			w.withdrawService.RejectWithdraw(ctx, withdraw.TrackingNumber, nil)
+			w.walletService.UnlockBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Max attempts problem!")
+			return nil
+		}
+
+		if !pkg.IsSentinelError(err, errors.ErrorWithdrawIsNotStartable) {
+			w.produceWithdrawLater(ctx, messages.ProcessableWithdraw{TrackingNumber: trackingNumber}, time.Minute*3)
+		}
+		return nil
+	}
+
+	if withdraw.BankTrackingNumber != "" {
+		if ref, err := w.gateway.InquiryWithdraw(withdraw.BankTrackingNumber); err != nil {
+			//It depends on the error cause, but now I prefer to retry again until max attempts
+			w.produceWithdrawLater(ctx, messages.ProcessableWithdraw{TrackingNumber: trackingNumber}, time.Minute*3)
+			return err
+		} else {
+			withdraw.RefNumber = ref.RefNumber
+			if err = w.withdrawService.ApproveWithdraw(ctx, trackingNumber, withdraw.RefNumber, withdraw.BankTrackingNumber); err != nil {
+				return err
+			}
+
+			if err = w.walletService.CommitLockedBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Successfully paid"); err != nil {
+				return err
+			}
+
+			return nil
+		}
+
+	}
 	req := dto.RequestWithdrawDTO{
-		Amount:       withdraw.Amount,
-		IdempotentID: withdraw.TrackingNumber,
-		BankAccount:  withdraw.BankAccount,
+		Amount:         withdraw.Amount,
+		IdempotentID:   withdraw.TrackingNumber,
+		BankAccount:    withdraw.BankAccount,
+		TrackingNumber: withdraw.BankTrackingNumber,
 	}
 	tracking, err := w.gateway.GetWithdrawTrackingNumber(req)
 	if err != nil {
@@ -107,9 +142,20 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 	}
 
 	withdraw.BankTrackingNumber = tracking
+	if err = w.withdrawService.Save(ctx, withdraw); err != nil {
+		w.produceWithdrawLater(ctx, messages.ProcessableWithdraw{TrackingNumber: trackingNumber}, time.Minute*3)
+		return err
+	}
 	req.TrackingNumber = tracking
+	response, err := w.gateway.Withdraw(req)
 
-	if err = w.withdrawService.ApproveWithdraw(ctx, trackingNumber, withdraw.RefNumber, withdraw.BankTrackingNumber); err != nil {
+	if err != nil {
+		//It depends on the error cause, but now I prefer to retry again until max attempts
+		w.produceWithdrawLater(ctx, messages.ProcessableWithdraw{TrackingNumber: trackingNumber}, time.Minute*3)
+		return err
+	}
+
+	if err = w.withdrawService.ApproveWithdraw(ctx, trackingNumber, response.RefNumber, withdraw.BankTrackingNumber); err != nil {
 		return err
 	}
 
@@ -154,6 +200,15 @@ func (w WalletUseCase) produceWithdraw(ctx context.Context, withdraw messages.Pr
 	}
 }
 
-//TODO
-// swagger
-// redo payment
+func (w WalletUseCase) produceWithdrawLater(ctx context.Context, withdraw messages.ProcessableWithdraw, delay time.Duration) {
+	logger := pkg.GetLoggerFromContext(ctx).With("scope", "WalletUseCase@produceWithdrawLater", "withdraw", withdraw)
+	data, err := json.Marshal(withdraw)
+	if err != nil {
+		logger.Error("error during json marshal", "err", err)
+		return
+	}
+
+	if err = w.producer.DelayedProduce(ctx, "wallet_exchange", "withdraws", data, delay); err != nil {
+		logger.Error("error during produce message", "err", err)
+	}
+}
