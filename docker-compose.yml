@@ -1,0 +1,79 @@
+x-app-service: &x-app-service
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  env_file:
+    - .env
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks:
+    - todo_lists_network
+
+services:
+  migration-up:
+    <<: *x-app-service
+    container_name: go_migration_up
+    volumes:
+      - .env:/usr/local/bin/.env:ro
+      - ./migrations:/usr/local/bin/migrations
+    restart: "no"
+    command: [ "migrate", "--up" ]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    <<: *x-app-service
+    container_name: go_app
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "sh", "-c", "curl -f http://localhost:8080/health || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      migration-up:
+        condition: service_completed_successfully
+    volumes:
+      - .env:/usr/local/bin/.env:ro
+    command: ["http-server"]
+
+  mysql:
+    extends:
+      file: docker-compose-mysql.yml
+      service: mysql
+
+  rabbitmq:
+    extends:
+      file: docker-compose-rabbitmq.yml
+      service: rabbitmq
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "${NGINX_PORT:-80}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - todo_lists_network
+
+volumes:
+  db_data:
+
+networks:
+  todo_lists_network:
+    driver: bridge
