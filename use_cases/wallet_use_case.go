@@ -75,6 +75,12 @@ func (w WalletUseCase) RequestWithdraw(ctx context.Context, withdraw *domains.Wi
 }
 
 func (w WalletUseCase) TransactionsList(ctx context.Context, filter domains.WalletTransactionsFilter) (paginate *domains.WalletTransactionsList) {
+	if filter.PerPage == 0 {
+		filter.PerPage = 15
+	}
+	if filter.Page == 0 {
+		filter.Page = 1
+	}
 	return w.walletService.ListTransactions(ctx, filter)
 }
 

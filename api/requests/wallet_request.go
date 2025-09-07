@@ -25,12 +25,12 @@ func (c WithdrawRequest) GetAmount() decimal.Decimal {
 }
 
 type TransactionFilter struct {
-	TrackingNumber string     `json:"tracking_number,omitempty"`
-	Status         string     `json:"status,omitempty"`
-	ReferenceType  string     `json:"reference_type,omitempty"`
-	ReferenceID    int64      `json:"reference_id,omitempty"`
-	From           CustomTime `json:"from,omitempty"`
-	To             CustomTime `json:"to,omitempty"`
-	Page           uint64     `json:"page,omitempty"`
-	PerPage        uint64     `json:"per_page,omitempty"`
+	TrackingNumber string     `query:"tracking_number" `
+	Status         string     `query:"status" `
+	ReferenceType  string     `query:"reference_type" `
+	ReferenceID    int64      `query:"reference_id" `
+	From           CustomTime `query:"from" `
+	To             CustomTime `query:"to" `
+	Page           uint64     `query:"page" `
+	PerPage        uint64     `query:"per_page" `
 }

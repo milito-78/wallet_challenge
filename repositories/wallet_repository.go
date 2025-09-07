@@ -560,7 +560,7 @@ func (w *WalletRepository) TransactionPaginate(ctx context.Context, filter domai
 		}
 	}
 
-	if uint64(len(result.Data))-filter.PerPage > 0 {
+	if len(result.Data)-int(filter.PerPage) > 0 {
 		result.Data = result.Data[:len(result.Data)-1]
 		result.HasMore = true
 	}
