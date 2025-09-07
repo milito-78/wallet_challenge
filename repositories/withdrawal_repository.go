@@ -23,8 +23,8 @@ type WithdrawalModel struct {
 	Status             enums.WithdrawStatus
 	TrackingNumber     string
 	BankAccount        string
-	RefNumber          string
-	BankTrackingNumber string
+	RefNumber          sql.NullString
+	BankTrackingNumber sql.NullString
 	Metadata           sql.RawBytes
 	SubmittedAt        *time.Time
 }
@@ -45,10 +45,16 @@ func NewWithdrawalModelFromDomain(withdrawal *domains.Withdrawal) *WithdrawalMod
 	}
 
 	if withdrawal.BankTrackingNumber != "" {
-		model.BankTrackingNumber = withdrawal.BankTrackingNumber
+		model.BankTrackingNumber = sql.NullString{
+			String: withdrawal.BankTrackingNumber,
+			Valid:  true,
+		}
 	}
 	if withdrawal.RefNumber != "" {
-		model.BankTrackingNumber = withdrawal.RefNumber
+		model.BankTrackingNumber = sql.NullString{
+			String: withdrawal.RefNumber,
+			Valid:  true,
+		}
 	}
 
 	return model
@@ -70,8 +76,8 @@ func (w *WithdrawalModel) ToDomain() *domains.Withdrawal {
 		Status:             w.Status,
 		TrackingNumber:     w.TrackingNumber,
 		BankAccount:        w.BankAccount,
-		RefNumber:          w.RefNumber,
-		BankTrackingNumber: w.BankTrackingNumber,
+		RefNumber:          w.RefNumber.String,
+		BankTrackingNumber: w.BankTrackingNumber.String,
 		Metadata:           w.Metadata,
 		SubmittedAt:        w.SubmittedAt,
 		CreatedAt:          w.CreatedAt,
@@ -109,15 +115,15 @@ func (w *WithdrawalRepository) Create(ctx context.Context, withdraw *domains.Wit
 			"submitted_at",
 		).
 		Values(
-			withdraw.UserID,
-			withdraw.Amount,
-			withdraw.Status,
-			withdraw.TrackingNumber,
-			withdraw.BankAccount,
-			withdraw.RefNumber,
-			withdraw.BankTrackingNumber,
-			withdraw.Metadata,
-			withdraw.SubmittedAt,
+			tmp.UserID,
+			tmp.Amount,
+			tmp.Status,
+			tmp.TrackingNumber,
+			tmp.BankAccount,
+			tmp.RefNumber,
+			tmp.BankTrackingNumber,
+			tmp.Metadata,
+			tmp.SubmittedAt,
 		).
 		RunWith(w.db).
 		ExecContext(ctx)
