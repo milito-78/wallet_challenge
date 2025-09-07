@@ -27,6 +27,10 @@ func (w Withdrawal) ReachMaxAttempt() bool {
 	return w.AttemptCount > 4
 }
 
+func (w Withdrawal) GetTransactionTrackingNumber() string {
+	return "WITHDRAW-" + w.TrackingNumber
+}
+
 type WithdrawalsFilter struct {
 	UserID         int64
 	TrackingNumber string

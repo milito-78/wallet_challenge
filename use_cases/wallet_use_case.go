@@ -12,7 +12,6 @@ import (
 	"github/spshop/wallet/infrastructure/producer"
 	"github/spshop/wallet/pkg"
 	"github/spshop/wallet/services"
-	"strconv"
 	"time"
 
 	"github.com/shopspring/decimal"
@@ -23,6 +22,7 @@ type WalletUseCase struct {
 	withdrawService *services.WithdrawService
 	producer        producer.Producer
 	gateway         gateways.Provider
+	segmentService  *services.SegmentCounterService
 }
 
 func NewWalletUseCase(
@@ -30,8 +30,9 @@ func NewWalletUseCase(
 	withdrawService *services.WithdrawService,
 	producer producer.Producer,
 	gateway gateways.Provider,
+	segmentService *services.SegmentCounterService,
 ) *WalletUseCase {
-	return &WalletUseCase{walletService: walletService, withdrawService: withdrawService, producer: producer, gateway: gateway}
+	return &WalletUseCase{walletService: walletService, withdrawService: withdrawService, producer: producer, gateway: gateway, segmentService: segmentService}
 }
 
 func (w WalletUseCase) GetWalletForUser(ctx context.Context, userID int64) (wallet *domains.Wallet, err error) {
@@ -40,8 +41,11 @@ func (w WalletUseCase) GetWalletForUser(ctx context.Context, userID int64) (wall
 
 func (w WalletUseCase) Credit(ctx context.Context, data dto.IncreaseBalanceDTO, releaseAt *time.Time) (trackingNumber string, err error) {
 	if data.TrackingNumber == "" {
-		//TODO segment handle
-		data.TrackingNumber = strconv.Itoa(time.Now().Nanosecond())
+		track, err := w.segmentService.GetTrackingNumber(ctx, "transaction")
+		if err != nil {
+			return "", err
+		}
+		data.TrackingNumber = track
 	}
 	if err = w.walletService.Increase(ctx, data, releaseAt); err != nil {
 		return "", err
@@ -59,8 +63,11 @@ func (w WalletUseCase) Credit(ctx context.Context, data dto.IncreaseBalanceDTO, 
 
 func (w WalletUseCase) RequestWithdraw(ctx context.Context, withdraw *domains.Withdrawal) (created *domains.Withdrawal, err error) {
 	if withdraw.TrackingNumber == "" {
-		//TODO segment handle
-		withdraw.TrackingNumber = strconv.Itoa(time.Now().Nanosecond())
+		track, err := w.segmentService.GetTrackingNumber(ctx, "withdraw")
+		if err != nil {
+			return nil, err
+		}
+		withdraw.TrackingNumber = track
 	}
 	withdraw.Status = enums.WithdrawStatusCREATED
 	created, err = w.withdrawService.RequestWithdraw(ctx, withdraw)
@@ -70,7 +77,7 @@ func (w WalletUseCase) RequestWithdraw(ctx context.Context, withdraw *domains.Wi
 	if err = w.walletService.LockBalance(ctx, dto.LockedBalanceDTO{
 		UserID:         created.UserID,
 		Amount:         created.Amount,
-		TrackingNumber: "WITHDRAW-" + withdraw.TrackingNumber,
+		TrackingNumber: withdraw.GetTransactionTrackingNumber(),
 		ReferenceType:  enums.TransactionReferenceTypeWITHDRAW,
 		ReferenceID:    &created.ID,
 		Type:           enums.TransactionTypeDECREASE,
@@ -104,7 +111,7 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 	if withdraw, err = w.withdrawService.StartProcessingWithdraw(ctx, trackingNumber, nil); err != nil {
 		if !pkg.IsSentinelError(err, errors.ErrorWithdrawMaxAttempts) {
 			w.withdrawService.RejectWithdraw(ctx, withdraw.TrackingNumber, nil)
-			w.walletService.UnlockBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Max attempts problem!")
+			w.walletService.UnlockBalance(ctx, withdraw.UserID, withdraw.Amount, withdraw.GetTransactionTrackingNumber(), "Max attempts problem!")
 			return nil
 		}
 
@@ -126,7 +133,7 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 				return err
 			}
 
-			if err = w.walletService.CommitLockedBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Successfully paid"); err != nil {
+			if err = w.walletService.CommitLockedBalance(ctx, withdraw.UserID, withdraw.Amount, withdraw.GetTransactionTrackingNumber(), "Successfully paid"); err != nil {
 				logger.Error("error during commit balance", "step", "bank_number_exists", "err", err)
 				return err
 			}
@@ -167,7 +174,7 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 		return err
 	}
 
-	if err = w.walletService.CommitLockedBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Successfully paid"); err != nil {
+	if err = w.walletService.CommitLockedBalance(ctx, withdraw.UserID, withdraw.Amount, withdraw.GetTransactionTrackingNumber(), "Successfully paid"); err != nil {
 		logger.Error("error during commit balance", "err", err)
 		return err
 	}

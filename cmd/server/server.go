@@ -51,6 +51,13 @@ var Cmd = &cobra.Command{
 			panic(err)
 		}
 		requirements.MysqlConnection = db
+		redClient, err := connections.NewRedis(ctx, requirements.Config.Redis)
+		if err != nil {
+			logger.Error("Error connecting to redis and goes to panic", "error", err)
+			panic(err)
+		}
+		requirements.RedisConn = redClient
+
 		rConn, err := connections.NewRabbitMQConnection(ctx, requirements.Config.Rabbitmq)
 		if err != nil {
 			logger.Error("Error connecting to rabbitmq and goes to panic", "error", err)

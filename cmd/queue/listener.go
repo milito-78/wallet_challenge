@@ -82,6 +82,13 @@ var (
 			}
 			requirements.MysqlConnection = db
 
+			redClient, err := connections.NewRedis(ctx, requirements.Config.Redis)
+			if err != nil {
+				logger.Error("Error connecting to redis and goes to panic", "error", err)
+				panic(err)
+			}
+			requirements.RedisConn = redClient
+
 			//Resolve app
 			app := deps.New(ctx, requirements)
 			handler := handlers.NewHandler(app)

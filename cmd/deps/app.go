@@ -22,6 +22,7 @@ type App struct {
 	//services
 	WalletService   *services.WalletService
 	WithdrawService *services.WithdrawService
+	SegmentService  *services.SegmentCounterService
 
 	//UseCases
 	WalletUseCase *use_cases.WalletUseCase
@@ -39,6 +40,7 @@ func New(ctx context.Context, r *Requirements) *App {
 	//Resolve Service
 	walletService := services.NewWalletService(walletRepo)
 	withdrawService := services.NewWithdrawService(withdrawRepo)
+	segmentService := services.NewSegmentCounterService(r.RedisConn)
 
 	return &App{
 		Config:          r.Config,
@@ -46,6 +48,7 @@ func New(ctx context.Context, r *Requirements) *App {
 		Gateway:         gate,
 		WithdrawService: withdrawService,
 		WalletService:   walletService,
-		WalletUseCase:   use_cases.NewWalletUseCase(walletService, withdrawService, rProducer, gate),
+		SegmentService:  segmentService,
+		WalletUseCase:   use_cases.NewWalletUseCase(walletService, withdrawService, rProducer, gate, segmentService),
 	}
 }

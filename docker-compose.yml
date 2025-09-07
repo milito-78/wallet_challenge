@@ -51,6 +51,8 @@ services:
       retries: 3
       start_period: 10s
     depends_on:
+      redis:
+        condition: service_healthy
       migration-up:
         condition: service_completed_successfully
     volumes:
@@ -68,6 +70,11 @@ services:
       service: rabbitmq
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+
+  redis:
+    extends:
+      file: docker-compose-redis.yml
+      service: redis
 
   nginx:
     image: nginx:alpine
