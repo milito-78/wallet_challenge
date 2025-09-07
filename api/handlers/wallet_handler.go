@@ -24,6 +24,18 @@ func NewWalletHandler(walletUseCase *use_cases.WalletUseCase) *WalletHandler {
 	return &WalletHandler{walletUseCase: walletUseCase}
 }
 
+// Credit godoc
+// @Summary Credit wallet
+// @Description Increase user wallet balance
+// @Tags wallet
+// @Accept json
+// @Produce json
+// @Param uid path int true "User ID"
+// @Param data body requests.CreditRequest true "Credit payload"
+// @Success 201 {object} resources.CreditResponse
+// @Failure 400 {object} resources.ErrorResponse
+// @Failure 422 {object} resources.ValidationErrorResponse
+// @Router /v1/wallet/{uid}/credit [post]
 func (s WalletHandler) Credit(c echo.Context) error {
 	uid, err := strconv.ParseInt(c.Param("uid"), 10, 64)
 	if err != nil {
@@ -69,6 +81,15 @@ func (s WalletHandler) Credit(c echo.Context) error {
 	))
 }
 
+// GetBalance godoc
+// @Summary Get balance
+// @Description Get user wallet balances
+// @Tags wallet
+// @Produce json
+// @Param uid path int true "User ID"
+// @Success 200 {object} resources.WalletResponse
+// @Failure 404 {object} resources.ErrorResponse
+// @Router /v1/wallet/{uid} [get]
 func (s WalletHandler) GetBalance(c echo.Context) error {
 	uid, err := strconv.ParseInt(c.Param("uid"), 10, 64)
 	if err != nil {
@@ -81,6 +102,23 @@ func (s WalletHandler) GetBalance(c echo.Context) error {
 	return c.JSON(http.StatusOK, resources.NewWalletResponse(wallet, "Successful", true))
 }
 
+// Transactions godoc
+// @Summary List transactions
+// @Description List user wallet transactions with filters
+// @Tags wallet
+// @Produce json
+// @Param uid path int true "User ID"
+// @Param tracking_number query string false "Tracking Number"
+// @Param status query string false "Status"
+// @Param reference_type query string false "Reference Type"
+// @Param reference_id query int false "Reference ID"
+// @Param from query string false "From (2006-01-02 15:04:05)"
+// @Param to query string false "To (2006-01-02 15:04:05)"
+// @Param page query int false "Page"
+// @Param per_page query int false "Per Page"
+// @Success 200 {object} resources.TransactionPaginateResponse
+// @Failure 400 {object} resources.ErrorResponse
+// @Router /v1/wallet/{uid}/transactions [get]
 func (s WalletHandler) Transactions(c echo.Context) error {
 	uid, err := strconv.ParseInt(c.Param("uid"), 10, 64)
 	if err != nil {
@@ -116,6 +154,18 @@ func (s WalletHandler) Transactions(c echo.Context) error {
 	return c.JSON(http.StatusOK, resources.NewTransactionPaginateResponse(transactions))
 }
 
+// Withdraw godoc
+// @Summary Withdraw
+// @Description Request a withdrawal
+// @Tags wallet
+// @Accept json
+// @Produce json
+// @Param uid path int true "User ID"
+// @Param data body requests.WithdrawRequest true "Withdraw payload"
+// @Success 202 {object} resources.WithdrawResponse
+// @Failure 400 {object} resources.ErrorResponse
+// @Failure 422 {object} resources.ValidationErrorResponse
+// @Router /v1/wallet/{uid}/withdraw [post]
 func (s WalletHandler) Withdraw(c echo.Context) error {
 	uid, err := strconv.ParseInt(c.Param("uid"), 10, 64)
 	if err != nil {

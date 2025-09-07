@@ -1,0 +1,333 @@
+basePath: /v1
+definitions:
+  github_spshop_wallet_api_requests.CreditRequest:
+    properties:
+      amount:
+        type: integer
+      release_at:
+        type: string
+      tracking_number:
+        type: string
+    required:
+    - amount
+    type: object
+  github_spshop_wallet_api_requests.WithdrawRequest:
+    properties:
+      amount:
+        type: integer
+      bank_account:
+        type: string
+      tracking_number:
+        type: string
+    required:
+    - amount
+    - bank_account
+    type: object
+  github_spshop_wallet_api_resources.CreditResource:
+    properties:
+      amount:
+        type: string
+      release_at:
+        type: string
+      tracking_number:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  github_spshop_wallet_api_resources.CreditResponse:
+    properties:
+      data:
+        $ref: '#/definitions/github_spshop_wallet_api_resources.CreditResource'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  github_spshop_wallet_api_resources.ErrorResponse:
+    properties:
+      errors:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  github_spshop_wallet_api_resources.TransactionPaginateResponse:
+    properties:
+      count:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/github_spshop_wallet_api_resources.TransactionResource'
+        type: array
+      is_simple_paginate:
+        type: boolean
+      message:
+        type: string
+      next_page:
+        type: boolean
+      page:
+        type: integer
+      per_page:
+        type: integer
+      prev_page:
+        type: boolean
+      success:
+        type: boolean
+    type: object
+  github_spshop_wallet_api_resources.TransactionResource:
+    properties:
+      amount:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      reference_id:
+        type: integer
+      reference_type:
+        type: string
+      release_at:
+        type: string
+      status:
+        type: string
+      tracking_number:
+        type: string
+      transaction_type:
+        type: integer
+      updated_at:
+        type: string
+      wallet_id:
+        type: integer
+    type: object
+  github_spshop_wallet_api_resources.ValidationErrorResponse:
+    properties:
+      bags:
+        additionalProperties:
+          items: {}
+          type: array
+        type: object
+      errors:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  github_spshop_wallet_api_resources.WalletResource:
+    properties:
+      available_balance:
+        type: string
+      id:
+        type: integer
+      locked_balance:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  github_spshop_wallet_api_resources.WalletResponse:
+    properties:
+      data:
+        $ref: '#/definitions/github_spshop_wallet_api_resources.WalletResource'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  github_spshop_wallet_api_resources.WithdrawResource:
+    properties:
+      amount:
+        type: string
+      attempt_count:
+        type: integer
+      bank_account:
+        type: string
+      bank_tracking_number:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      ref_number:
+        type: string
+      status:
+        type: string
+      submitted_at:
+        type: string
+      tracking_number:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  github_spshop_wallet_api_resources.WithdrawResponse:
+    properties:
+      data:
+        $ref: '#/definitions/github_spshop_wallet_api_resources.WithdrawResource'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+info:
+  contact: {}
+  description: API documentation for the Wallet service.
+  title: Wallet Service API
+  version: "1.0"
+paths:
+  /v1/wallet/{uid}:
+    get:
+      description: Get user wallet balances
+      parameters:
+      - description: User ID
+        in: path
+        name: uid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.WalletResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.ErrorResponse'
+      summary: Get balance
+      tags:
+      - wallet
+  /v1/wallet/{uid}/credit:
+    post:
+      consumes:
+      - application/json
+      description: Increase user wallet balance
+      parameters:
+      - description: User ID
+        in: path
+        name: uid
+        required: true
+        type: integer
+      - description: Credit payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/github_spshop_wallet_api_requests.CreditRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.CreditResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.ValidationErrorResponse'
+      summary: Credit wallet
+      tags:
+      - wallet
+  /v1/wallet/{uid}/transactions:
+    get:
+      description: List user wallet transactions with filters
+      parameters:
+      - description: User ID
+        in: path
+        name: uid
+        required: true
+        type: integer
+      - description: Tracking Number
+        in: query
+        name: tracking_number
+        type: string
+      - description: Status
+        in: query
+        name: status
+        type: string
+      - description: Reference Type
+        in: query
+        name: reference_type
+        type: string
+      - description: Reference ID
+        in: query
+        name: reference_id
+        type: integer
+      - description: From (2006-01-02 15:04:05)
+        in: query
+        name: from
+        type: string
+      - description: To (2006-01-02 15:04:05)
+        in: query
+        name: to
+        type: string
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Per Page
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.TransactionPaginateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.ErrorResponse'
+      summary: List transactions
+      tags:
+      - wallet
+  /v1/wallet/{uid}/withdraw:
+    post:
+      consumes:
+      - application/json
+      description: Request a withdrawal
+      parameters:
+      - description: User ID
+        in: path
+        name: uid
+        required: true
+        type: integer
+      - description: Withdraw payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/github_spshop_wallet_api_requests.WithdrawRequest'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.WithdrawResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_spshop_wallet_api_resources.ValidationErrorResponse'
+      summary: Withdraw
+      tags:
+      - wallet
+swagger: "2.0"
