@@ -7,6 +7,7 @@ import (
 	"github/spshop/wallet/domains"
 	"github/spshop/wallet/domains/enums"
 	"github/spshop/wallet/dto"
+	"github/spshop/wallet/infrastructure/gateways"
 	"github/spshop/wallet/infrastructure/producer"
 	"github/spshop/wallet/pkg"
 	"github/spshop/wallet/services"
@@ -20,10 +21,16 @@ type WalletUseCase struct {
 	walletService   *services.WalletService
 	withdrawService *services.WithdrawService
 	producer        producer.Producer
+	gateway         gateways.Provider
 }
 
-func NewWalletUseCase(walletService *services.WalletService, withdrawService *services.WithdrawService, producer producer.Producer) *WalletUseCase {
-	return &WalletUseCase{walletService: walletService, withdrawService: withdrawService, producer: producer}
+func NewWalletUseCase(
+	walletService *services.WalletService,
+	withdrawService *services.WithdrawService,
+	producer producer.Producer,
+	gateway gateways.Provider,
+) *WalletUseCase {
+	return &WalletUseCase{walletService: walletService, withdrawService: withdrawService, producer: producer, gateway: gateway}
 }
 
 func (w WalletUseCase) GetWalletForUser(ctx context.Context, userID int64) (wallet *domains.Wallet, err error) {
@@ -89,9 +96,18 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 	if err != nil {
 		return err
 	}
-	//TODO mock gateways and if it cause problem, retry
-	withdraw.BankTrackingNumber = withdraw.TrackingNumber
-	withdraw.RefNumber = strconv.Itoa(time.Now().Nanosecond())
+	req := dto.RequestWithdrawDTO{
+		Amount:       withdraw.Amount,
+		IdempotentID: withdraw.TrackingNumber,
+		BankAccount:  withdraw.BankAccount,
+	}
+	tracking, err := w.gateway.GetWithdrawTrackingNumber(req)
+	if err != nil {
+		return err
+	}
+
+	withdraw.BankTrackingNumber = tracking
+	req.TrackingNumber = tracking
 
 	if err = w.withdrawService.ApproveWithdraw(ctx, trackingNumber, withdraw.RefNumber, withdraw.BankTrackingNumber); err != nil {
 		return err

@@ -3,6 +3,7 @@ package deps
 import (
 	"context"
 	"github/spshop/wallet/configs"
+	"github/spshop/wallet/infrastructure/gateways"
 	"github/spshop/wallet/infrastructure/producer"
 	"github/spshop/wallet/repositories"
 	_ "github/spshop/wallet/repositories"
@@ -16,6 +17,7 @@ type App struct {
 
 	//Infra
 	Producer producer.Producer
+	Gateway  gateways.Provider
 
 	//services
 	WalletService   *services.WalletService
@@ -26,7 +28,10 @@ type App struct {
 }
 
 func New(ctx context.Context, r *Requirements) *App {
+	//Infra
 	rProducer := producer.NewRabbitmqProducer(r.RabbitMQConn)
+	gate := gateways.NewTitan(false)
+
 	//Resolve repositories
 	walletRepo := repositories.NewWalletRepository(r.MysqlConnection)
 	withdrawRepo := repositories.NewWithdrawalRepository(r.MysqlConnection)
@@ -38,8 +43,9 @@ func New(ctx context.Context, r *Requirements) *App {
 	return &App{
 		Config:          r.Config,
 		Producer:        rProducer,
+		Gateway:         gate,
 		WithdrawService: withdrawService,
 		WalletService:   walletService,
-		WalletUseCase:   use_cases.NewWalletUseCase(walletService, withdrawService, rProducer),
+		WalletUseCase:   use_cases.NewWalletUseCase(walletService, withdrawService, rProducer, gate),
 	}
 }
