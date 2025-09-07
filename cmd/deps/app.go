@@ -6,7 +6,6 @@ import (
 	"github/spshop/wallet/infrastructure/gateways"
 	"github/spshop/wallet/infrastructure/producer"
 	"github/spshop/wallet/repositories"
-	_ "github/spshop/wallet/repositories"
 	"github/spshop/wallet/services"
 	"github/spshop/wallet/use_cases"
 )

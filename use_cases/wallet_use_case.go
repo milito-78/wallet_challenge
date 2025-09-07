@@ -56,7 +56,7 @@ func (w WalletUseCase) Credit(ctx context.Context, data dto.IncreaseBalanceDTO, 
 			TrackingNumber: data.TrackingNumber,
 			Amount:         data.Amount.IntPart(),
 			UserID:         data.UserID,
-		}, releaseAt.Sub(time.Now()))
+		}, time.Until(*releaseAt))
 	}
 	return data.TrackingNumber, nil
 }
@@ -108,7 +108,7 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 		return err
 	}
 
-	if withdraw, err = w.withdrawService.StartProcessingWithdraw(ctx, trackingNumber, nil); err != nil {
+	if withdraw, err = w.withdrawService.StartProcessingWithdraw(ctx, withdraw.TrackingNumber, nil); err != nil {
 		if !pkg.IsSentinelError(err, errors.ErrorWithdrawMaxAttempts) {
 			w.withdrawService.RejectWithdraw(ctx, withdraw.TrackingNumber, nil)
 			w.walletService.UnlockBalance(ctx, withdraw.UserID, withdraw.Amount, withdraw.GetTransactionTrackingNumber(), "Max attempts problem!")
