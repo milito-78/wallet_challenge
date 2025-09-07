@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	docs "github/spshop/wallet/docs"
+
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo-contrib/echoprometheus"
 	"github.com/labstack/echo/v4"
@@ -66,6 +68,10 @@ func NewRouter(ctx context.Context, cfg configs.Config, handler *handlers.Handle
 	server.Validator = &CustomValidator{validator: validator.New()}
 
 	r.echo = server
+
+	// Configure Swagger info at runtime to avoid doc.json resolution issues
+	docs.SwaggerInfo.Host = fmt.Sprintf("%s:%s", cfg.Http.Host, cfg.Http.Port)
+	docs.SwaggerInfo.Schemes = []string{"http"}
 	r.httpRoutes()
 
 	return r

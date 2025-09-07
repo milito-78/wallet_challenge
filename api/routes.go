@@ -1,9 +1,14 @@
 package api
 
+import (
+	echoSwagger "github.com/swaggo/echo-swagger"
+)
+
 func (r *Router) httpRoutes() {
 
 	r.echo.GET("health", r.handler.Health)
 	r.echo.GET("metrics", r.handler.Metrics())
+	r.echo.GET("/swagger/*", echoSwagger.WrapHandler)
 
 	v1 := r.echo.Group("/v1")
 	{

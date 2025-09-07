@@ -1,3 +1,7 @@
+// @title Wallet Service API
+// @version 1.0
+// @description API documentation for the Wallet service.
+// @BasePath /v1
 package main
 
 import (
@@ -5,8 +9,8 @@ import (
 	"github/spshop/wallet/cmd/migration"
 	"github/spshop/wallet/cmd/queue"
 	"github/spshop/wallet/cmd/server"
+	_ "github/spshop/wallet/docs"
 	"github/spshop/wallet/pkg"
-	_ "time/tzdata"
 
 	"github.com/spf13/cobra"
 )
