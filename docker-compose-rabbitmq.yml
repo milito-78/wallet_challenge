@@ -9,6 +9,11 @@ services:
       - "${RBMQ_UI_PORT:-15672}:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     environment:
       RABBITMQ_DEFAULT_USER: ${RBMQ_USER:-guest}
       RABBITMQ_DEFAULT_PASS: ${RBMQ_PASSWORD:-guest}

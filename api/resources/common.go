@@ -99,7 +99,7 @@ func ToEchoErrorResponse(c echo.Context, err error) error {
 				Bags:          customType.Metadata,
 			})
 		}
-
+		res.Error = append(res.Error, customType.GetSentinel().Error())
 		return c.JSON(toHttpStatusCode(customType.Code), res)
 	default:
 		res.BaseResponse.Success = false

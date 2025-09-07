@@ -23,6 +23,23 @@ services:
       mysql:
         condition: service_healthy
 
+  queue:
+    <<: *x-app-service
+    container_name: go_queue
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "sh", "-c", "curl -f http://localhost:8080/health || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - .env:/usr/local/bin/.env:ro
+    command: ["consumer", "--queue-group=withdraws:wallet_exchange","--queue-group=credit_consume:wallet_exchange"]
+
   app:
     <<: *x-app-service
     container_name: go_app
