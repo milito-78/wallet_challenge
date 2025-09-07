@@ -49,10 +49,10 @@ func NewWithdrawResponse(withdraw *domains.Withdrawal, baseResponse BaseResponse
 }
 
 type CreditResource struct {
-	UserID         int64
-	Amount         string
-	TrackingNumber string
-	ReleaseAt      *time.Time
+	UserID         int64      `json:"user_id"`
+	Amount         string     `json:"amount"`
+	TrackingNumber string     `json:"tracking_number"`
+	ReleaseAt      *time.Time `json:"release_at,omitempty"`
 }
 
 func NewCreditResource(userID int64, amount decimal.Decimal, trackingNumber string, releaseAt *time.Time) *CreditResource {

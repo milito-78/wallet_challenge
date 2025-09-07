@@ -78,7 +78,7 @@ func (s WalletHandler) GetBalance(c echo.Context) error {
 	if err != nil {
 		return resources.ToEchoErrorResponse(c, err)
 	}
-	return c.JSON(http.StatusOK, resources.NewWalletResource(wallet))
+	return c.JSON(http.StatusOK, resources.NewWalletResponse(wallet, "Successful", true))
 }
 
 func (s WalletHandler) Transactions(c echo.Context) error {

@@ -31,30 +31,31 @@ func (s *WithdrawService) GetWithdrawByTrackingNumber(ctx context.Context, track
 	return s.repo.FindByTrackingNumber(ctx, trackingNumber)
 }
 
-func (s *WithdrawService) StartProcessingWithdraw(ctx context.Context, trackingNumber string, metadata []byte) error {
+func (s *WithdrawService) StartProcessingWithdraw(ctx context.Context, trackingNumber string, metadata []byte) (*domains.Withdrawal, error) {
 	withdraw, err := s.GetWithdrawByTrackingNumber(ctx, trackingNumber)
 	if err != nil {
-		return err
+		return withdraw, err
 	}
 
 	if withdraw.AttemptCount > 4 {
-		return errors.NewErrorWithdrawMaxAttempts()
+		return withdraw, errors.NewErrorWithdrawMaxAttempts()
 	}
 
 	if withdraw.Status == enums.WithdrawStatusPENDING {
 		withdraw.AttemptCount++
 		withdraw.Metadata = metadata
-		return s.Save(ctx, withdraw)
+		return withdraw, s.Save(ctx, withdraw)
 	}
 
 	if withdraw.Status != enums.WithdrawStatusCREATED {
-		return errors.NewErrorWithdrawIsNotStartable()
+		return withdraw, errors.NewErrorWithdrawIsNotStartable()
 	}
 
 	withdraw.AttemptCount++
 	withdraw.Status = enums.WithdrawStatusPENDING
 	withdraw.Metadata = metadata
-	return s.Save(ctx, withdraw)
+
+	return withdraw, s.Save(ctx, withdraw)
 }
 
 func (s *WithdrawService) ApproveWithdraw(ctx context.Context, trackingNumber, refNumber, bankTrackingNumber string) error {

@@ -19,6 +19,7 @@ import (
 type WithdrawalModel struct {
 	Model
 	UserID             int64
+	AttemptCount       int64
 	Amount             decimal.Decimal
 	Status             enums.WithdrawStatus
 	TrackingNumber     string
@@ -42,6 +43,7 @@ func NewWithdrawalModelFromDomain(withdrawal *domains.Withdrawal) *WithdrawalMod
 		BankAccount:    withdrawal.BankAccount,
 		Metadata:       withdrawal.Metadata,
 		SubmittedAt:    withdrawal.SubmittedAt,
+		AttemptCount:   withdrawal.AttemptCount,
 	}
 
 	if withdrawal.BankTrackingNumber != "" {
@@ -161,12 +163,13 @@ func (w *WithdrawalRepository) Save(ctx context.Context, withdraw *domains.Withd
 	)
 
 	query, err = squirrel.Update(tmp.TableName()).
-		Where("id = ?", withdraw.ID).
-		Set("status", withdraw.Status).
-		Set("submitted_at", withdraw.SubmittedAt).
-		Set("metadata", withdraw.Metadata).
-		Set("ref_number", withdraw.RefNumber).
-		Set("bank_tracking_number", withdraw.BankTrackingNumber).
+		Where("id = ?", tmp.ID).
+		Set("status", tmp.Status).
+		Set("submitted_at", tmp.SubmittedAt).
+		Set("metadata", tmp.Metadata).
+		Set("ref_number", tmp.RefNumber).
+		Set("bank_tracking_number", tmp.BankTrackingNumber).
+		Set("attempt_count", tmp.AttemptCount).
 		RunWith(w.db).
 		ExecContext(ctx)
 

@@ -103,7 +103,6 @@ func (w *WalletRepository) findWalletForUser(ctx context.Context, runner squirre
 func (w *WalletRepository) findTransactionByTrackingNumber(ctx context.Context, runner squirrel.BaseRunner, walletID int64, trackingNumber string) (find *TransactionModel, err error) {
 	var (
 		logger = pkg.GetLoggerFromContext(ctx).With("scope", "WalletRepository@findTransactionByTrackingNumber", "wallet", walletID)
-		row    squirrel.RowScanner
 		rows   *sql.Rows
 	)
 	find = &TransactionModel{}
@@ -138,7 +137,7 @@ func (w *WalletRepository) findTransactionByTrackingNumber(ctx context.Context, 
 		return nil, errors.NewDataNotFoundError()
 	}
 
-	if err = row.Scan(
+	if err = rows.Scan(
 		&find.ID,
 		&find.WalletID,
 		&find.TransactionType,
@@ -196,7 +195,7 @@ func (w *WalletRepository) insertTransaction(ctx context.Context, runner squirre
 	)
 	_, err = squirrel.
 		Insert(tr.TableName()).
-		Columns("wallet_id", "transaction_type", "reference_type", "reference_id", "amount", "status", "tracking_number", "description").
+		Columns("wallet_id", "transaction_type", "reference_type", "reference_id", "amount", "status", "tracking_number", "description", "release_at").
 		Values(
 			transaction.WalletID,
 			int32(transaction.TransactionType),
@@ -206,6 +205,7 @@ func (w *WalletRepository) insertTransaction(ctx context.Context, runner squirre
 			transaction.Status,
 			transaction.TrackingNumber,
 			transaction.Description,
+			transaction.ReleaseAt,
 		).
 		RunWith(runner).
 		ExecContext(ctx)

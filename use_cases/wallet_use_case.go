@@ -50,6 +50,8 @@ func (w WalletUseCase) Credit(ctx context.Context, data dto.IncreaseBalanceDTO, 
 	if releaseAt != nil {
 		w.produceCredit(ctx, messages.CreditConsume{
 			TrackingNumber: data.TrackingNumber,
+			Amount:         data.Amount.IntPart(),
+			UserID:         data.UserID,
 		}, releaseAt.Sub(time.Now()))
 	}
 	return data.TrackingNumber, nil
@@ -93,12 +95,13 @@ func (w WalletUseCase) TransactionsList(ctx context.Context, filter domains.Wall
 }
 
 func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber string) (err error) {
+	logger := pkg.GetLoggerFromContext(ctx).With("scope", "WalletUseCase@ProcessWithdraw", "tracking_number", trackingNumber)
 	withdraw, err := w.withdrawService.GetWithdrawByTrackingNumber(ctx, trackingNumber)
 	if err != nil {
 		return err
 	}
 
-	if err = w.withdrawService.StartProcessingWithdraw(ctx, trackingNumber, nil); err != nil {
+	if withdraw, err = w.withdrawService.StartProcessingWithdraw(ctx, trackingNumber, nil); err != nil {
 		if !pkg.IsSentinelError(err, errors.ErrorWithdrawMaxAttempts) {
 			w.withdrawService.RejectWithdraw(ctx, withdraw.TrackingNumber, nil)
 			w.walletService.UnlockBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Max attempts problem!")
@@ -119,10 +122,12 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 		} else {
 			withdraw.RefNumber = ref.RefNumber
 			if err = w.withdrawService.ApproveWithdraw(ctx, trackingNumber, withdraw.RefNumber, withdraw.BankTrackingNumber); err != nil {
+				logger.Error("error during approve", "step", "bank_number_exists", "err", err)
 				return err
 			}
 
 			if err = w.walletService.CommitLockedBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Successfully paid"); err != nil {
+				logger.Error("error during commit balance", "step", "bank_number_exists", "err", err)
 				return err
 			}
 
@@ -138,12 +143,14 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 	}
 	tracking, err := w.gateway.GetWithdrawTrackingNumber(req)
 	if err != nil {
+		logger.Error("error during generate gateway idempotency", "err", err)
 		return err
 	}
 
 	withdraw.BankTrackingNumber = tracking
 	if err = w.withdrawService.Save(ctx, withdraw); err != nil {
 		w.produceWithdrawLater(ctx, messages.ProcessableWithdraw{TrackingNumber: trackingNumber}, time.Minute*3)
+		logger.Error("error during save gateway idempotency", "err", err)
 		return err
 	}
 	req.TrackingNumber = tracking
@@ -156,10 +163,12 @@ func (w WalletUseCase) ProcessWithdraw(ctx context.Context, trackingNumber strin
 	}
 
 	if err = w.withdrawService.ApproveWithdraw(ctx, trackingNumber, response.RefNumber, withdraw.BankTrackingNumber); err != nil {
+		logger.Error("error during approve", "err", err)
 		return err
 	}
 
 	if err = w.walletService.CommitLockedBalance(ctx, withdraw.UserID, withdraw.Amount, "WITHDRAW-"+withdraw.TrackingNumber, "Successfully paid"); err != nil {
+		logger.Error("error during commit balance", "err", err)
 		return err
 	}
 
